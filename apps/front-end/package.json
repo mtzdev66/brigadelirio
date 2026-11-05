@@ -1,0 +1,32 @@
+{
+	"name": "front-end",
+	"type": "module",
+	"version": "0.0.1",
+	"engines": {
+		"node": ">=22.23.4"
+	},
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview",
+		"astro": "astro"
+	},
+	"dependencies": {
+		"@astrojs/react": "^7.1.2",
+		"@portabletext/astro": "^0.2.0",
+		"@sanity-image/url-builder": "^1.2.0",
+		"@sanity/astro": "^3.6.0",
+		"@sanity/client": "^8.14.1",
+		"@sanity/image-url": "^2.1.1",
+		"@sanity/vision": "^6.20.0",
+		"@tailwindcss/vite": "^4.3.3",
+		"@types/react": "^19.3.0",
+		"@types/react-dom": "^19.3.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"react-is": "^19.3.1",
+		"sanity": "^6.22.0",
+		"styled-components": "^6.6.0",
+		"tailwindcss": "^4.3.3"
+	}
+}

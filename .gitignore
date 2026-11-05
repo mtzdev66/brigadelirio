@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+/dist/
+
+# Environment variables (please create your own .env file)
+.env
+
+# IDE and editor artifacts
+.vscode/
+.idea/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Astro specific
+/.astro/

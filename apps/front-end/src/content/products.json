@@ -1,0 +1,71 @@
+[
+	{
+		"id": 1,
+		"slug": "brigadeiros-classicos",
+		"name": "Brigadeiros clássicos",
+		"shortDescription": "Os sabores que abraçam: cremosos, delicados e enrolados à mão.",
+		"description": "Uma caixa afetiva com brigadeiros feitos em pequenas fornadas, usando chocolate de qualidade e o ponto cremoso que derrete na boca. Perfeitos para presentear ou deixar qualquer encontro mais doce.",
+		"price": 36,
+		"image": "https://images.unsplash.com/photo-1787788629776-e0f74ead0110?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1200",
+		"imageAlt": "Brigadeiros variados com granulado e coco",
+		"flavors": [
+			"Chocolate ao leite",
+			"Brigadeiro branco",
+			"Beijinho",
+			"Cajuzinho"
+		],
+		"badge": "Mais pedido",
+		"isFeatured": true
+	},
+	{
+		"id": 2,
+		"slug": "brigadeiros-gourmet",
+		"name": "Brigadeiros gourmet",
+		"shortDescription": "Combinações especiais, acabamentos delicados e muito sabor.",
+		"description": "Sabores marcantes com ingredientes selecionados e coberturas feitas para encantar primeiro os olhos e depois o paladar. Uma escolha elegante para festas, lembranças e momentos especiais.",
+		"price": 48,
+		"image": "https://images.unsplash.com/photo-1787788629739-d3cba56c9379?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1200",
+		"imageAlt": "Seleção de brigadeiros gourmet com frutas e castanhas",
+		"flavors": ["Pistache", "Ninho com Nutella", "Paçoca", "Café", "Churros"],
+		"badge": "Especial",
+		"isFeatured": true
+	},
+	{
+		"id": 3,
+		"slug": "caixa-afeto",
+		"name": "Caixa Afeto",
+		"shortDescription": "Uma seleção de docinhos para transformar carinho em presente.",
+		"description": "Nossa caixa presenteável reúne sabores escolhidos por você, acomodados com todo cuidado em uma embalagem delicada. Ideal para aniversários, agradecimentos ou para dizer “lembrei de você”.",
+		"price": 55,
+		"image": "https://images.unsplash.com/photo-1787788629825-720de3cc5b38?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1200",
+		"imageAlt": "Caixa com brigadeiros artesanais variados",
+		"flavors": [
+			"Chocolate belga",
+			"Coco queimado",
+			"Limão",
+			"Morango",
+			"Doce de leite"
+		],
+		"badge": "Para presentear",
+		"isFeatured": true
+	},
+	{
+		"id": 4,
+		"slug": "docinhos-para-festa",
+		"name": "Docinhos para festa",
+		"shortDescription": "Uma mesa colorida e deliciosa, feita sob medida para celebrar.",
+		"description": "Monte uma seleção variada para sua comemoração. Produzimos cada docinho perto da data do evento, com opções clássicas e especiais para combinar com o estilo da sua festa.",
+		"price": 36,
+		"image": "https://images.unsplash.com/photo-1787788629783-3505851503b3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1200",
+		"imageAlt": "Mesa de doces brasileiros artesanais",
+		"flavors": [
+			"Brigadeiro",
+			"Beijinho",
+			"Bicho de pé",
+			"Casadinho",
+			"Olho de sogra"
+		],
+		"badge": "Sob medida",
+		"isFeatured": false
+	}
+]

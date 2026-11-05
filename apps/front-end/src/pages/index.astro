@@ -1,0 +1,229 @@
+---
+import { getCollection } from "astro:content";
+import ProductCard from "../components/ProductCard";
+import ArrowIcon from "../components/utils/ArrowIcon";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const products = await getCollection("products");
+
+const CLOUDINARY_BASE = "https://res.cloudinary.com/dogo0tzcm/image/upload";
+const HERO_IMAGE = "v1793891040/home-hero-image_uxfewa.jpg";
+const ABOUT_IMAGE = "v1793891015/brigadeiro_home_t26krb.jpg";
+
+const HERO_WIDTHS = [640, 960, 1280, 1600, 1920, 2400] as const;
+const ABOUT_WIDTHS = [320, 480, 640, 800, 1000] as const;
+const ABOUT_CROP = "c_fill,g_auto,ar_4:5";
+
+function buildCloudinarySrcSet(
+	path: string,
+	widths: readonly number[],
+	format: "auto" | "avif" | "webp",
+	transformation = "",
+) {
+	return widths
+		.map((width) => {
+			const transforms = [`f_${format}`, "q_auto", `w_${width}`, transformation]
+				.filter(Boolean)
+				.join(",");
+			return `${CLOUDINARY_BASE}/${transforms}/${path} ${width}w`;
+		})
+		.join(", ");
+}
+
+const BENEFITS = [
+	{
+		title: "Feito à mão",
+		text: "Cada docinho é preparado e finalizado com cuidado, um a um.",
+	},
+	{
+		title: "Sempre fresquinho",
+		text: "Produção sob encomenda para chegar até você no melhor ponto.",
+	},
+	{
+		title: "Do seu jeitinho",
+		text: "Escolha sabores e conte os detalhes para criarmos juntos.",
+	},
+];
+---
+
+<BaseLayout>
+        <section class="relative min-h-[92vh] overflow-hidden bg-blush-100 pt-18">
+        <picture class="absolute inset-0 block h-full w-full">
+          <source
+            type="image/avif"
+            srcset={buildCloudinarySrcSet(HERO_IMAGE, HERO_WIDTHS, "avif")}
+            sizes="100vw"
+          />
+          <source
+            type="image/webp"
+            srcset={buildCloudinarySrcSet(HERO_IMAGE, HERO_WIDTHS, "webp")}
+            sizes="100vw"
+          />
+          <img
+            src={`${CLOUDINARY_BASE}/f_auto,q_auto,w_1920/${HERO_IMAGE}`}
+            srcset={buildCloudinarySrcSet(HERO_IMAGE, HERO_WIDTHS, "auto")}
+        title="Brigadeiros artesanais"
+            sizes="100vw"
+            width="1920"
+            height="1280"
+            alt="Brigadeiros artesanais de diferentes sabores"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="h-full w-full object-cover object-center"
+          />
+        </picture>
+        <div class="absolute inset-0 bg-linear-to-r from-cream-50 via-cream-50/90 to-blush-100/25" />
+        <div class="relative mx-auto flex min-h-[calc(92vh-4.5rem)] max-w-7xl items-center px-5 py-20 sm:px-8">
+          <div class="max-w-2xl">
+            <p class="mb-5 inline-flex rounded-full border border-blush-300 bg-white/80 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-blush-600">
+              Doces artesanais, feitos com afeto
+            </p>
+            <h1 class="font-display text-5xl font-bold leading-[1.04] text-cocoa-900 sm:text-6xl lg:text-7xl">
+              Pequenos doces,
+              <br />
+              <span class="text-blush-600">grandes delírios.</span>
+            </h1>
+            <p class="mt-6 max-w-xl text-lg leading-relaxed text-cocoa-700 sm:text-xl">
+              Brigadeiros que misturam sabor, delicadeza e aquele carinho de
+              receita feita em casa.
+            </p>
+            <div class="mt-9 flex flex-wrap gap-3">
+              <a
+                href="#featured"
+                class="inline-flex items-center gap-2 rounded-full bg-cocoa-900 px-7 py-3.5 font-bold text-white shadow-lg transition hover:bg-cocoa-800"
+              >
+                Conhecer os produtos <ArrowIcon />
+              </a>
+              <a
+                href="#aboutUs"
+                class="rounded-full border-2 border-cocoa-800/20 bg-white/60 px-7 py-3 font-bold text-cocoa-800 backdrop-blur-sm transition hover:bg-white"
+              >
+                Nossa história
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="featured" class="bg-cream-50 px-5 py-24 sm:px-8">
+        <div class="mx-auto max-w-7xl">
+          <div class="mb-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.2em] text-blush-600">
+                Favoritos da casa
+              </p>
+              <h2 class="mt-3 font-display text-4xl font-bold text-cocoa-900 sm:text-5xl">
+                Feitos para{" "}
+                <span class="text-blush-600">encantar</span>
+              </h2>
+            </div>
+            <a
+              href="/products"
+              class="inline-flex items-center gap-2 font-bold text-cocoa-800 hover:text-blush-600"
+            >
+              Ver todos os produtos <ArrowIcon client:visible />
+            </a>
+          </div>
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {products.slice(0, 3).map((product) => (
+              <ProductCard  product={product} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="aboutUs"
+        class="scroll-mt-18 bg-blush-50 px-5 py-24 sm:px-8"
+      >
+        <div class="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+          <div class="relative mx-auto max-w-xl">
+            <div class="absolute -inset-3 rotate-2 rounded-[2.5rem] bg-blush-200/70" />
+            <picture class="relative block aspect-4/5 w-full overflow-hidden rounded-4xl shadow-xl">
+              <source
+                type="image/avif"
+                srcset={buildCloudinarySrcSet(ABOUT_IMAGE, ABOUT_WIDTHS, "avif", ABOUT_CROP)}
+                width="1000"
+                height="1250"
+                sizes="(min-width: 1024px) 40vw, calc(100vw - 2.5rem)"
+              />
+              <source
+                type="image/webp"
+                srcset={buildCloudinarySrcSet(ABOUT_IMAGE, ABOUT_WIDTHS, "webp", ABOUT_CROP)}
+                width="1000"
+                height="1250"
+                sizes="(min-width: 1024px) 40vw, calc(100vw - 2.5rem)"
+              />
+              <img
+                src={`${CLOUDINARY_BASE}/f_auto,q_auto,w_1000,${ABOUT_CROP}/${ABOUT_IMAGE}`}
+                srcset={buildCloudinarySrcSet(ABOUT_IMAGE, ABOUT_WIDTHS, "auto", ABOUT_CROP)}
+                sizes="(min-width: 1024px) 40vw, calc(100vw - 2.5rem)"
+                width="1000"
+                height="1250"
+                title="Brigadeiro de chocolate"
+                alt="Brigadeiro de chocolate feito à mão"
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover"
+              />
+            </picture>
+          </div>
+          <div class="lg:pl-10">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-blush-600">
+              Nossa história
+            </p>
+            <h2 class="mt-3 font-display text-4xl font-bold leading-tight text-cocoa-900 sm:text-5xl">
+              Uma cozinha pequena,
+              <br />
+              <span class="text-blush-600">um carinho enorme</span>
+            </h2>
+            <p class="mt-6 max-w-xl leading-relaxed text-cocoa-700">
+              A Brigadelirio nasceu do prazer de reunir pessoas ao redor de uma
+              mesa bonita e cheia de sabor. Cada receita é preparada em casa, em
+              pequenas quantidades, com ingredientes escolhidos e atenção aos
+              detalhes.
+            </p>
+            <p class="mt-4 max-w-xl leading-relaxed text-cocoa-700">
+              Mais do que doces, criamos lembranças para festas, encontros e
+              presentes que merecem um toque especial.
+            </p>
+            <div class="mt-9 grid gap-4 sm:grid-cols-3">
+              {BENEFITS.map((benefit) => (
+                <div
+                  class="rounded-2xl border border-blush-200 bg-white/70 p-5"
+                >
+                  <h3 class="font-display text-lg font-bold text-cocoa-900">
+                    {benefit.title}
+                  </h3>
+                  <p class="mt-2 text-sm leading-relaxed text-cocoa-700">
+                    {benefit.text}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-blush-500 px-5 py-20 text-center sm:px-8">
+        <div class="mx-auto max-w-3xl">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
+            Um doce momento começa aqui
+          </p>
+          <h2 class="mt-3 font-display text-4xl font-bold text-white sm:text-5xl">
+            Qual sabor combina com você?
+          </h2>
+          <p class="mx-auto mt-5 max-w-xl leading-relaxed text-white/85">
+            Escolha seu produto, misture seus sabores favoritos e conte para a
+            gente como imagina o seu pedido.
+          </p>
+          <a
+            href="/products"
+            class="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-bold text-blush-600 shadow-lg transition hover:bg-cream-100"
+          >
+            Montar meu pedido <ArrowIcon />
+          </a>
+        </div>
+      </section>
+</BaseLayout>

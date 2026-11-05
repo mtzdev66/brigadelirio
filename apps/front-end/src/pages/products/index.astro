@@ -1,0 +1,23 @@
+---
+import { getCollection } from "astro:content";
+import PageHeading from "../../components/PageHeading";
+import ProductCard from "../../components/ProductCard";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const products = await getCollection("products");
+---
+
+<BaseLayout>
+  <main class="min-h-screen bg-cream-50 px-5 pb-24 pt-32 sm:px-8">
+    <PageHeading
+      eyebrow="Nosso cardápio"
+      title="Doces para todos os delírios"
+      description="Conheça nossas opções artesanais. Entre em cada produto para ver os sabores e personalizar sua escolha."
+    />
+    <div class="mx-auto mt-14 grid max-w-7xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {products.map((product) => (
+        <ProductCard product={product} client:visible />
+      ))}
+    </div>
+  </main>
+</BaseLayout>

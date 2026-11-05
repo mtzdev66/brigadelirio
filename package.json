@@ -1,0 +1,31 @@
+{
+	"name": "brigadelirio",
+	"version": "1.0.0",
+	"description": "",
+	"keywords": [],
+	"license": "ISC",
+	"author": "",
+	"type": "module",
+	"main": "index.js",
+	"scripts": {
+		"format": "biome format --write .",
+		"lint": "biome lint .",
+		"check": "biome check --write .",
+		"ci": "biome ci ."
+	},
+	"dependencies": {
+		"astro": "^7.4.2"
+	},
+	"devEngines": {
+		"packageManager": {
+			"name": "pnpm",
+			"version": "12.15.0",
+			"onFail": "download"
+		}
+	},
+	"packageManager": "pnpm@12.15.0",
+	"devDependencies": {
+		"@biomejs/biome": "2.6.2",
+		"vitest": "^5.0.5"
+	}
+}

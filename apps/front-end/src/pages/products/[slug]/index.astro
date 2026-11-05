@@ -1,0 +1,80 @@
+---
+import { getCollection } from "astro:content";
+import { type GetStaticPaths, type InferGetStaticPropsType } from "astro";
+import ArrowIcon from "../../../components/utils/ArrowIcon";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+
+export const getStaticPaths = (async () => {
+	const products = await getCollection("products");
+	return products.map((product) => {
+		return {
+			params: { slug: product.data.slug },
+			props: { product },
+		};
+	});
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { product } = Astro.props;
+---
+
+<BaseLayout>
+      <main class="min-h-screen bg-cream-50 px-5 pb-24 pt-28 sm:px-8 sm:pt-32">
+      <div class="mx-auto max-w-7xl">
+        <a
+          href="/products"
+          class="mb-8 inline-flex items-center gap-2 text-sm font-bold text-cocoa-700 hover:text-blush-600"
+        >
+          <ArrowIcon direction="left" /> Todos os produtos
+        </a>
+        <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div class="overflow-hidden rounded-[2.5rem] bg-blush-100">
+            <img
+              src={product.data.image}
+              alt={product.data.imageAlt}
+              class="aspect-4/3 h-full w-full object-cover lg:aspect-5/6"
+            />
+          </div>
+          <div>
+            {product.data.badge && (
+              <span class="rounded-full bg-blush-100 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-blush-600">
+                {product.data.badge}
+              </span>
+            )}
+            <h1 class="mt-5 font-display text-4xl font-bold text-cocoa-900 sm:text-6xl">
+              {product.data.name}
+            </h1>
+            <p class="mt-5 text-xl font-semibold text-blush-600">
+              A partir de R$ {product.data.price}
+            </p>
+            <p class="mt-6 max-w-xl leading-relaxed text-cocoa-700 sm:text-lg">
+              {product.data.description}
+            </p>
+            <div class="mt-8 border-y border-blush-200 py-7">
+              <h2 class="text-sm font-semibold uppercase tracking-wider text-cocoa-900">
+                Sabores disponíveis
+              </h2>
+              <div class="mt-4 flex flex-wrap gap-2">
+                {product.data.flavors.map((flavor) => (
+                  <span
+                    class="rounded-full border border-blush-200 bg-white px-4 py-2 text-sm font-semibold text-cocoa-700"
+                  >
+                    {flavor}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <a
+            href={`/products/${product.data.slug}/order`}
+              class="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-cocoa-900 px-8 py-4 font-semibold text-white shadow-lg transition hover:bg-cocoa-800 sm:w-auto"
+            >
+              Personalizar pedido <ArrowIcon />
+            </a>
+            <p class="mt-4 text-sm text-cocoa-700">
+              Você poderá escolher mais de um sabor e incluir observações.
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+</BaseLayout>
