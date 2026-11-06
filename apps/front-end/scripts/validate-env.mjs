@@ -1,34 +1,13 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { validateBuildEnv } from "./env-validation.mjs";
 
 const envFile = fileURLToPath(new URL("../.env", import.meta.url));
 if (existsSync(envFile)) {
 	process.loadEnvFile(envFile);
 }
 
-const errors = [];
-
-const sellerNumber = (
-	process.env.PUBLIC_BRIGADELIRIO_WHATSAPP_NUMBER ?? ""
-).replace(/\D/g, "");
-
-if (!/^\d{10,15}$/.test(sellerNumber)) {
-	errors.push(
-		"PUBLIC_BRIGADELIRIO_WHATSAPP_NUMBER must contain a business phone number with 10 to 15 digits (country code included).",
-	);
-}
-
-if (!process.env.PUBLIC_SANITY_PROJECT_ID) {
-	errors.push(
-		"PUBLIC_SANITY_PROJECT_ID is required for the Sanity content build.",
-	);
-}
-
-if (!process.env.PUBLIC_SANITY_DATASET) {
-	errors.push(
-		"PUBLIC_SANITY_DATASET is required for the Sanity content build.",
-	);
-}
+const errors = validateBuildEnv(process.env);
 
 if (errors.length > 0) {
 	console.error("Invalid environment configuration:\n");

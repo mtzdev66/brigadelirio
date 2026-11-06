@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { type ProductData, productSchema } from "./product-schema";
 
 /**
  * GROQ query for the public catalog. Published documents only; drafts are not
@@ -16,11 +17,15 @@ export const PRODUCTS_QUERY = `
     "imageAlt": image.alt,
     flavors,
     badge,
-    isFeatured
+    isFeatured,
+    order
   }
 `;
 
 export type ProductDocument = Record<string, unknown> & { id: string };
+
+/** A validated product document ready for the Astro content collection. */
+export type ProductRecord = ProductData & { id: string };
 
 export interface ProductClient {
 	fetch: (query: string) => Promise<unknown>;
@@ -33,39 +38,114 @@ export interface LoadProductsOptions {
 	fixturePath?: string;
 }
 
-const isDocument = (value: unknown): value is ProductDocument =>
-	typeof value === "object" &&
-	value !== null &&
-	!Array.isArray(value) &&
-	typeof (value as { id?: unknown }).id === "string";
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+	typeof value === "object" && value !== null && !Array.isArray(value);
 
 const toDocuments = (value: unknown, source: string): ProductDocument[] => {
 	if (!Array.isArray(value)) {
 		throw new Error(`Product content from ${source} must be an array.`);
 	}
+
 	return value.map((document, index) => {
-		if (!isDocument(document)) {
+		if (!isRecord(document)) {
 			throw new Error(
 				`Product document at index ${index} from ${source} must be an object.`,
 			);
 		}
-		return document;
+
+		if (typeof document.id !== "string" || document.id.length === 0) {
+			throw new Error(
+				`Product document at index ${index} from ${source} must include a non-empty string "id".`,
+			);
+		}
+
+		return document as ProductDocument;
 	});
 };
 
 /**
- * Loads raw product documents from Sanity or a JSON fixture.
+ * Reads the manual order field without trusting its type. Documents without a
+ * finite order keep their source position after ordered documents.
+ */
+const readOrder = (document: ProductDocument): number => {
+	const order = document.order;
+	return typeof order === "number" && Number.isFinite(order)
+		? order
+		: Number.POSITIVE_INFINITY;
+};
+
+const formatIssues = (
+	issues: { path: PropertyKey[]; message: string }[],
+): string =>
+	issues
+		.map((issue) => {
+			const path = issue.path.map(String).join(".");
+			return path ? `${path}: ${issue.message}` : issue.message;
+		})
+		.join("; ");
+
+/**
+ * Validates raw documents at the content boundary, applies schema defaults, and
+ * enforces unique slugs.
  *
- * Mapping and validation are intentionally left to the content-collection
- * schema so that malformed content fails the build with a Zod error.
+ * Sorting by `order` makes the catalog contract independent of the order in
+ * which a client or fixture returns documents. Missing order values keep their
+ * relative position at the end.
+ */
+export const parseProductDocuments = (
+	value: unknown,
+	source: string,
+): ProductRecord[] => {
+	const orderedDocuments = toDocuments(value, source)
+		.map((document, index) => ({ document, index }))
+		.sort(
+			(a, b) =>
+				readOrder(a.document) - readOrder(b.document) || a.index - b.index,
+		);
+
+	const products = orderedDocuments.map(({ document, index }) => {
+		const result = productSchema.safeParse(document);
+
+		if (!result.success) {
+			throw new Error(
+				`Invalid product document at index ${index} from ${source}: ${formatIssues(result.error.issues)}`,
+			);
+		}
+
+		return { index, product: { id: document.id, ...result.data } };
+	});
+
+	const seenSlugs = new Map<string, number>();
+
+	for (const { index, product } of products) {
+		const firstIndex = seenSlugs.get(product.slug);
+
+		if (firstIndex !== undefined) {
+			throw new Error(
+				`Duplicate product slug "${product.slug}" from ${source} at indexes ${firstIndex} and ${index}.`,
+			);
+		}
+
+		seenSlugs.set(product.slug, index);
+	}
+
+	return products.map(({ product }) => product);
+};
+
+/**
+ * Loads and validates product documents from Sanity or a JSON fixture.
+ *
+ * Malformed content fails the build with a message that names the source and
+ * document index, rather than rendering a broken page or silently overwriting a
+ * static route.
  */
 export const loadProductDocuments = async ({
 	client,
 	fixturePath,
-}: LoadProductsOptions = {}): Promise<ProductDocument[]> => {
+}: LoadProductsOptions = {}): Promise<ProductRecord[]> => {
 	if (fixturePath) {
 		const contents = await readFile(fixturePath, "utf8");
-		return toDocuments(JSON.parse(contents), fixturePath);
+		return parseProductDocuments(JSON.parse(contents), fixturePath);
 	}
 
 	if (!client) {
@@ -74,5 +154,5 @@ export const loadProductDocuments = async ({
 		);
 	}
 
-	return toDocuments(await client.fetch(PRODUCTS_QUERY), "Sanity");
+	return parseProductDocuments(await client.fetch(PRODUCTS_QUERY), "Sanity");
 };

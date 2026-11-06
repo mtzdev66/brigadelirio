@@ -11,8 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial repository structure and documentation
 - Testing strategy documentation (`docs/TESTING.md`) and ADR-0006
-- Vitest harness, fixture catalog, unit/content/output tests, and CI workflow
-- Injectable product loader with a fixture seam for deterministic builds
+- Vitest harness, fixture catalog, unit/component/content/output tests, and CI workflow
+- Injectable product loader with schema validation, manual ordering, and duplicate-slug
+  detection
+- Build-environment validation shared by production and fixture builds
+- DOM-level order form tests covering validation, quantities, and the exact WhatsApp URL
 - Front-end workspace with Astro + TypeScript
 - Sanity CMS integration for product catalog
 - Static site generation for GitHub Pages deployment
@@ -40,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Order and product pages rendered duplicate `<main>` landmarks
 - Pages shared generic metadata instead of per-page titles and descriptions
 - Catalog prices rendered raw instead of formatted BRL
+- Malformed product content now fails the build with the source and document index
+- Duplicate product slugs could silently overwrite a static route
 - `apps/front-end/.env` was not ignored by Git
 - Root `ci` script name collided with pnpm's built-in command (now `lint:ci`)
 

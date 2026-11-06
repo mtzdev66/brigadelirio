@@ -155,11 +155,11 @@ production code so that schema drift breaks the tests.
 
 ### Fixture seam
 
-The content loader currently performs the query and mapping inline inside
-`defineCollection`. Extract a module that accepts a Sanity client (or a document array)
-and returns validated products. Tests and test builds then use fixtures; production
-keeps the real client. This is an implementation prerequisite, not an optional
-refactor.
+`src/content/products-loader.ts` accepts either a Sanity client or a fixture file and
+returns validated products. It rejects malformed documents with the source and index,
+sorts by the manual `order` field, preserves source order for unordered documents, and
+fails on duplicate slugs before Astro can overwrite a static route. Tests and fixture
+builds use this seam; production keeps the real client.
 
 ### Determinism rules
 
@@ -236,7 +236,7 @@ add a second lockfile.
 
 ## 8. Directory structure
 
-Implemented in Phase 0:
+Implemented through Phase 1:
 
 ```text
 apps/front-end/
@@ -257,7 +257,10 @@ apps/front-end/
 │   │   ├── whatsapp-message.test.ts
 │   │   ├── whatsapp-url.test.ts
 │   │   ├── currency.test.ts
-│   │   └── paths.test.ts
+│   │   ├── paths.test.ts
+│   │   └── validate-env.test.ts
+│   ├── component/
+│   │   └── order-page.test.tsx       # DOM journey and exact inquiry URL
 │   ├── content/
 │   │   ├── products-loader.test.ts
 │   │   └── product-schema.test.ts
@@ -265,6 +268,7 @@ apps/front-end/
 │       ├── pages.test.ts
 │       └── security.test.ts
 ├── scripts/
+│   ├── env-validation.mjs            # shared build-env rules
 │   ├── validate-env.mjs              # production build env gate
 │   └── build-fixture.mjs             # deterministic fixture build
 └── vitest.config.ts
@@ -281,7 +285,6 @@ apps/front-end/
 │   ├── unit/nav.test.ts
 │   ├── unit/quantity.test.ts
 │   ├── component/
-│   │   ├── order-page.test.tsx
 │   │   ├── product-card.test.tsx
 │   │   ├── header.test.tsx
 │   │   └── footer.test.tsx
@@ -312,7 +315,8 @@ descriptive filenames with hyphens break the build.
 Every pull request runs (`pnpm verify` is the local equivalent):
 1. `pnpm lint:ci` — `biome ci .`, non-mutating lint and format check.
 2. `pnpm typecheck` — `astro check`.
-3. `pnpm test:unit` — L1 and L3 (`tests/unit`, `tests/content`).
+3. `pnpm test:unit` — L1, L2, and L3 (`tests/unit`, `tests/component`,
+   `tests/content`).
 4. `pnpm build:test` — `astro build` with fixture content and a fixed seller number.
 5. `pnpm test:output` — L4 assertions over `dist/`.
 6. `playwright test --project=chromium` — critical journey, desktop and mobile (Phase 2).
@@ -353,11 +357,19 @@ workflow are in place; `pnpm verify` passes locally.
 
 ### Phase 1 — Critical path
 
-- Extract the product loader with an injectable client and test mapping, validation,
-  ordering, empty dataset, malformed documents, and duplicate slugs.
-- Validate the seller number at build time and fail the build when it is absent.
-- Component-test the order form and the generated URL end to end at the DOM level.
-- Exit criteria: a fixture build always produces a valid, correctly encoded inquiry URL.
+Status: **complete**. The loader validates and orders content, build-time environment
+checks are testable and shared by both build scripts, and the order form is covered at
+the DOM level.
+- The product loader accepts an injectable client, validates documents and defaults,
+  sorts by `order`, handles an empty dataset, and rejects malformed documents and
+  duplicate slugs. Tests cover each case.
+- `env-validation.mjs` validates the seller number and Sanity settings; both production
+  and fixture builds fail before Astro starts when the configuration is invalid.
+- `OrderPage` accepts an injected navigation function so tests assert the exact WhatsApp
+  URL without triggering a browser navigation. Tests cover flavor validation, the
+  quantity floor, subtotal updates, notes trimming, URL encoding, and the no-flavors
+  case.
+- Exit criteria met: a fixture build produces a valid, correctly encoded inquiry URL.
 
 ### Phase 2 — Rendering, output, accessibility
 

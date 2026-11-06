@@ -7,9 +7,21 @@ import { formatBRL } from "../utils/currency";
 
 interface OrderPageProps {
 	product: Product;
+	/**
+	 * Injected for tests; production submits to WhatsApp by assigning the URL to
+	 * the current location.
+	 */
+	onNavigate?: (url: string) => void;
 }
 
-const OrderPage = ({ product }: OrderPageProps) => {
+const navigateToWhatsApp = (url: string) => {
+	window.location.href = url;
+};
+
+const OrderPage = ({
+	product,
+	onNavigate = navigateToWhatsApp,
+}: OrderPageProps) => {
 	const [selectedFlavors, setSelectedFlavors] = useState<string[]>([]);
 	const [quantity, setQuantity] = useState(1);
 	const [notes, setNotes] = useState("");
@@ -39,7 +51,7 @@ const OrderPage = ({ product }: OrderPageProps) => {
 			notes,
 		});
 
-		window.location.href = createWhatsAppUrl(message);
+		onNavigate(createWhatsAppUrl(message));
 	}
 
 	return (

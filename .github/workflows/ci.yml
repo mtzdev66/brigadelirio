@@ -42,7 +42,7 @@ jobs:
       - name: Type check
         run: pnpm typecheck
 
-      - name: Unit and content tests
+      - name: Unit, component, and content tests
         run: pnpm test:unit
 
       - name: Build with fixture content
