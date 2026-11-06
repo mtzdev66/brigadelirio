@@ -16,6 +16,10 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { product } = Astro.props;
 ---
 
-<BaseLayout>
+<BaseLayout
+  title={`Pedido: ${product.data.name} | Brigadelirios`}
+  description={`Personalize seu pedido de ${product.data.name} e envie sua solicitação pelo WhatsApp.`}
+  image={product.data.image}
+>
   <OrderPage product={product} client:visible />
 </BaseLayout>

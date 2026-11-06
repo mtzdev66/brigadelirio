@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Product } from "../../../types";
+import { withBase } from "../../utils/paths";
 import { createOrderMessage, createWhatsAppUrl } from "../services/whatsapp";
 import ArrowIcon from "../utils/ArrowIcon";
 import { formatBRL } from "../utils/currency";
@@ -42,10 +43,10 @@ const OrderPage = ({ product }: OrderPageProps) => {
 	}
 
 	return (
-		<main className="min-h-screen bg-cream-50 px-5 pb-24 pt-28 sm:px-8 sm:pt-32">
+		<div className="min-h-screen bg-cream-50 px-5 pb-24 pt-28 sm:px-8 sm:pt-32">
 			<div className="mx-auto max-w-5xl">
 				<a
-					href={`/products/${product.data.slug}`}
+					href={withBase(`/products/${product.data.slug}`)}
 					className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-cocoa-700 hover:text-blush-600"
 				>
 					<ArrowIcon direction="left" /> Voltar aos detalhes
@@ -228,7 +229,7 @@ const OrderPage = ({ product }: OrderPageProps) => {
 					</form>
 				</div>
 			</div>
-		</main>
+		</div>
 	);
 };
 

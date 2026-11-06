@@ -11,10 +11,15 @@
 		"format": "biome format --write .",
 		"lint": "biome lint .",
 		"check": "biome check --write .",
-		"ci": "biome ci ."
-	},
-	"dependencies": {
-		"astro": "^7.4.2"
+		"lint:ci": "biome ci .",
+		"dev": "pnpm --filter front-end dev",
+		"build": "pnpm --filter front-end build",
+		"build:test": "pnpm --filter front-end build:test",
+		"typecheck": "pnpm --filter front-end typecheck",
+		"test": "pnpm --filter front-end test",
+		"test:unit": "pnpm --filter front-end test:unit",
+		"test:output": "pnpm --filter front-end test:output",
+		"verify": "pnpm lint:ci && pnpm typecheck && pnpm test:unit && pnpm build:test && pnpm test:output"
 	},
 	"devEngines": {
 		"packageManager": {
@@ -25,7 +30,6 @@
 	},
 	"packageManager": "pnpm@12.15.0",
 	"devDependencies": {
-		"@biomejs/biome": "2.6.2",
-		"vitest": "^5.0.5"
+		"@biomejs/biome": "2.6.2"
 	}
 }

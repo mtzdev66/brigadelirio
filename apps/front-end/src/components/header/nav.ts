@@ -1,12 +1,13 @@
+import { withBase } from "../../utils/paths";
 import { getScrollBehavior } from "../utils/get-scroll-behavior";
 
 export type ActiveNav = "inicio" | "destaques" | "produtos" | "historia";
 
 export const LINKS = [
-	{ id: "inicio", label: "Início", href: "/" },
-	{ id: "destaques", label: "Destaques", href: "/#featured" },
-	{ id: "produtos", label: "Produtos", href: "/products" },
-	{ id: "historia", label: "Nossa história", href: "/#aboutUs" },
+	{ id: "inicio", label: "Início", href: withBase("/") },
+	{ id: "destaques", label: "Destaques", href: withBase("/#featured") },
+	{ id: "produtos", label: "Produtos", href: withBase("/products") },
+	{ id: "historia", label: "Nossa história", href: withBase("/#aboutUs") },
 ] as const satisfies readonly { id: ActiveNav; label: string; href: string }[];
 
 const SECTION_IDS: Partial<Record<ActiveNav, string>> = {

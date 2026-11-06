@@ -1,0 +1,61 @@
+[
+	{
+		"id": "brigadeiros-classicos",
+		"slug": "brigadeiros-classicos",
+		"name": "Brigadeiros clássicos",
+		"shortDescription": "Os sabores que abraçam: cremosos, delicados e enrolados à mão.",
+		"description": "Uma caixa afetiva com brigadeiros feitos em pequenas fornadas, usando chocolate de qualidade e o ponto cremoso que derrete na boca.",
+		"price": 36,
+		"image": "https://cdn.sanity.io/images/fixture/production/Tb9Ew8CXIwaY6R1kjMvI0uRR-1200x900.jpg",
+		"imageAlt": "Brigadeiros variados com granulado e coco",
+		"flavors": [
+			"Chocolate ao leite",
+			"Brigadeiro branco",
+			"Beijinho",
+			"Cajuzinho"
+		],
+		"badge": "Mais pedido",
+		"isFeatured": true,
+		"order": 1
+	},
+	{
+		"id": "caixa-afeto",
+		"slug": "caixa-afeto",
+		"name": "Caixa Afeto",
+		"shortDescription": "Uma seleção de docinhos para transformar carinho em presente.",
+		"description": "Nossa caixa presenteável reúne sabores escolhidos por você, acomodados com todo cuidado em uma embalagem delicada.",
+		"price": 55.5,
+		"image": "https://cdn.sanity.io/images/fixture/production/Vc2Fd9GmKpQrStUvWxYzAb-1200x900.jpg",
+		"imageAlt": "Caixa com brigadeiros artesanais variados",
+		"flavors": ["Chocolate belga", "Doce de leite"],
+		"badge": "Para presentear",
+		"isFeatured": true,
+		"order": 2
+	},
+	{
+		"id": "docinhos-para-festa",
+		"slug": "docinhos-para-festa",
+		"name": "Docinhos para festa",
+		"shortDescription": "Uma mesa colorida e deliciosa, feita sob medida para celebrar.",
+		"description": "Monte uma seleção variada para sua comemoração, com opções clássicas e especiais.",
+		"price": 36,
+		"image": "https://cdn.sanity.io/images/fixture/production/Hj4Kl7MnOpQrStUvWxYzCd-1200x900.jpg",
+		"imageAlt": "Mesa de doces brasileiros artesanais",
+		"flavors": [],
+		"isFeatured": false,
+		"order": 3
+	},
+	{
+		"id": "doce-surpresa",
+		"slug": "doce-surpresa",
+		"name": "Doce surpresa & cia",
+		"shortDescription": "Uma combinação inesperada para quem gosta de provar novidades.",
+		"description": "Sabores que mudam a cada fornada, sempre com acabamento artesanal e ingredientes selecionados.",
+		"price": 12.9,
+		"image": "https://cdn.sanity.io/images/fixture/production/Ef5Gh8IjKlMnOpQrStUvWx-1200x900.jpg",
+		"imageAlt": "Doces artesanais variados em uma bandeja",
+		"flavors": ["Limão", "Café"],
+		"isFeatured": false,
+		"order": 4
+	}
+]

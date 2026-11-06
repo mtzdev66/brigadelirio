@@ -2,7 +2,9 @@
 import { getCollection } from "astro:content";
 import { type GetStaticPaths, type InferGetStaticPropsType } from "astro";
 import ArrowIcon from "../../../components/utils/ArrowIcon";
+import { formatBRL } from "../../../components/utils/currency";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { withBase } from "../../../utils/paths";
 
 export const getStaticPaths = (async () => {
 	const products = await getCollection("products");
@@ -18,11 +20,15 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { product } = Astro.props;
 ---
 
-<BaseLayout>
-      <main class="min-h-screen bg-cream-50 px-5 pb-24 pt-28 sm:px-8 sm:pt-32">
+<BaseLayout
+  title={`${product.data.name} | Brigadelirios`}
+  description={product.data.shortDescription}
+  image={product.data.image}
+>
+      <div class="min-h-screen bg-cream-50 px-5 pb-24 pt-28 sm:px-8 sm:pt-32">
       <div class="mx-auto max-w-7xl">
         <a
-          href="/products"
+          href={withBase("/products")}
           class="mb-8 inline-flex items-center gap-2 text-sm font-bold text-cocoa-700 hover:text-blush-600"
         >
           <ArrowIcon direction="left" /> Todos os produtos
@@ -45,7 +51,7 @@ const { product } = Astro.props;
               {product.data.name}
             </h1>
             <p class="mt-5 text-xl font-semibold text-blush-600">
-              A partir de R$ {product.data.price}
+              A partir de {formatBRL(product.data.price)}
             </p>
             <p class="mt-6 max-w-xl leading-relaxed text-cocoa-700 sm:text-lg">
               {product.data.description}
@@ -65,7 +71,7 @@ const { product } = Astro.props;
               </div>
             </div>
             <a
-            href={`/products/${product.data.slug}/order`}
+            href={withBase(`/products/${product.data.slug}/order`)}
               class="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-cocoa-900 px-8 py-4 font-semibold text-white shadow-lg transition hover:bg-cocoa-800 sm:w-auto"
             >
               Personalizar pedido <ArrowIcon />
@@ -76,5 +82,5 @@ const { product } = Astro.props;
           </div>
         </div>
       </div>
-    </main>
+    </div>
 </BaseLayout>

@@ -8,7 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+
 - Initial repository structure and documentation
+- Testing strategy documentation (`docs/TESTING.md`) and ADR-0006
+- Vitest harness, fixture catalog, unit/content/output tests, and CI workflow
+- Injectable product loader with a fixture seam for deterministic builds
 - Front-end workspace with Astro + TypeScript
 - Sanity CMS integration for product catalog
 - Static site generation for GitHub Pages deployment
@@ -16,23 +20,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mobile-first responsive design
 
 ### Changed
-- N/A
+
+- WhatsApp seller number moved to `PUBLIC_BRIGADELIRIO_WHATSAPP_NUMBER` so Astro
+  exposes it to client code
+- Production builds now validate required environment variables
+- Internal links and public assets respect the configured base path
 
 ### Deprecated
+
 - N/A
 
 ### Removed
+
 - N/A
 
 ### Fixed
-- N/A
+
+- WhatsApp inquiries could produce an empty `wa.me` destination
+- Order and product pages rendered duplicate `<main>` landmarks
+- Pages shared generic metadata instead of per-page titles and descriptions
+- Catalog prices rendered raw instead of formatted BRL
+- `apps/front-end/.env` was not ignored by Git
+- Root `ci` script name collided with pnpm's built-in command (now `lint:ci`)
 
 ### Security
+
 - N/A
 
 ## [1.0.0] - 2026-11-05
 
 ### Added
+
 - Initial project setup with pnpm workspaces
 - Documentation: VISION, ROADMAP, ARCHITECTURE, DOMAIN-MODEL, CONVENTIONS, QUALITY
 - Architecture Decision Records (ADR-0001 through ADR-0005)

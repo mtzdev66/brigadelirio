@@ -1,7 +1,9 @@
 import { createImageUrlBuilder } from "@sanity/image-url";
 import type { Product } from "../../types";
+import { withBase } from "../utils/paths";
 import { sanityClient } from "../utils/sanity-client";
 import ArrowIcon from "./utils/ArrowIcon";
+import { formatBRL } from "./utils/currency";
 
 const imageUrlBuilder = createImageUrlBuilder(sanityClient);
 
@@ -35,7 +37,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
       border border-blush-100 bg-white shadow-[0_12px_40px_rgba(90,50,50,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_50px_rgba(90,50,50,0.12)]"
 		>
 			<a
-				href={`/products/${product.data.slug}`}
+				href={withBase(`/products/${product.data.slug}`)}
 				className="relative block aspect-4/3 overflow-hidden"
 			>
 				<img
@@ -65,10 +67,10 @@ const ProductCard = ({ product }: ProductCardProps) => {
 				</p>
 				<div className="mt-6 flex items-center justify-between gap-3">
 					<span className="text-md font-semibold text-blush-600">
-						R$ {product.data.price}
+						{formatBRL(product.data.price)}
 					</span>
 					<a
-						href={`/products/${product.data.slug}`}
+						href={withBase(`/products/${product.data.slug}`)}
 						aria-label={`Ver detalhes de ${product.data.name}`}
 						className="inline-flex items-center gap-2 rounded-full bg-blush-100 px-4 py-2 text-sm font-bold text-cocoa-800 transition hover:bg-blush-200"
 					>

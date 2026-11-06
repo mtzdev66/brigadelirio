@@ -7,9 +7,14 @@
 	},
 	"scripts": {
 		"dev": "astro dev",
-		"build": "astro build",
+		"build": "node ./scripts/validate-env.mjs && astro build",
+		"build:test": "node ./scripts/build-fixture.mjs",
 		"preview": "astro preview",
-		"astro": "astro"
+		"astro": "astro",
+		"typecheck": "astro check",
+		"test": "vitest run",
+		"test:unit": "vitest run tests/unit tests/content",
+		"test:output": "vitest run tests/output"
 	},
 	"dependencies": {
 		"@astrojs/react": "^7.1.2",
@@ -22,11 +27,23 @@
 		"@tailwindcss/vite": "^4.3.3",
 		"@types/react": "^19.3.0",
 		"@types/react-dom": "^19.3.0",
+		"astro": "^7.4.2",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"react-is": "^19.3.1",
 		"sanity": "^6.22.0",
 		"styled-components": "^6.6.0",
 		"tailwindcss": "^4.3.3"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
+		"@testing-library/jest-dom": "^7.0.1",
+		"@testing-library/react": "^16.3.3",
+		"@testing-library/user-event": "^14.6.8",
+		"@vitejs/plugin-react": "^6.2.1",
+		"jsdom": "^31.0.0",
+		"node-html-parser": "^9.0.6",
+		"typescript": "^6.0.3",
+		"vitest": "^5.0.5"
 	}
 }

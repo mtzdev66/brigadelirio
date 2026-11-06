@@ -1,4 +1,5 @@
 import { type CSSProperties, type MouseEvent, useState } from "react";
+import { withBase } from "../../utils/paths";
 import BrigadelirioLogo from "../utils/BrigadelirioLogo";
 import { LINKS, scrollToNav } from "./nav";
 import { useActiveNav } from "./use-active-nav";
@@ -33,7 +34,7 @@ const Header = ({
 			/>
 			<div className="relative mx-auto flex h-18 max-w-7xl items-center justify-between px-5 sm:px-8">
 				<a
-					href="/"
+					href={withBase("/")}
 					className="flex items-center gap-2.5"
 					onClick={() => setIsOpen(false)}
 				>
@@ -71,7 +72,7 @@ const Header = ({
 				</nav>
 
 				<a
-					href="/products"
+					href={withBase("/products")}
 					className="hidden rounded-full bg-cocoa-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cocoa-800 md:inline-flex"
 				>
 					Fazer pedido
@@ -126,7 +127,7 @@ const Header = ({
 							</a>
 						))}
 						<a
-							href="/products"
+							href={withBase("/products")}
 							onClick={() => setIsOpen(false)}
 							className="mt-3 inline-flex justify-center rounded-full bg-cocoa-900 px-5 py-3 text-sm font-semibold text-white"
 						>

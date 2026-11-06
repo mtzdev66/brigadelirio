@@ -1,3 +1,4 @@
+import { withBase } from "../utils/paths";
 import BrigadelirioLogo from "./utils/BrigadelirioLogo";
 import { handleBackToTop } from "./utils/handle-back-to-top";
 
@@ -8,7 +9,7 @@ interface FooterProps {
 const Footer = ({ isBackToTopVisible = false }: FooterProps) => {
 	return (
 		<footer className="bg-cocoa-900 px-5 py-12 text-center sm:px-8">
-			<a href="/" className="inline-flex items-center gap-2.5">
+			<a href={withBase("/")} className="inline-flex items-center gap-2.5">
 				<BrigadelirioLogo />
 				<span className="text-2xl font-bold text-blush-100">Brigadelirio</span>
 			</a>
@@ -17,13 +18,13 @@ const Footer = ({ isBackToTopVisible = false }: FooterProps) => {
 				className="mt-7 flex flex-wrap justify-center gap-6"
 			>
 				<a
-					href="/"
+					href={withBase("/")}
 					className="text-sm font-semibold text-blush-200 hover:text-white"
 				>
 					Início
 				</a>
 				<a
-					href="/products"
+					href={withBase("/products")}
 					className="text-sm font-semibold text-blush-200 hover:text-white"
 				>
 					Produtos

@@ -47,6 +47,8 @@ Workspace rules:
   practices, and Astro/front-end practices.
 - **`docs/QUALITY.md`** — testing, security/privacy, Git hygiene, and the definition of
   done.
+- **`docs/TESTING.md`** — test layers, coverage matrix, fixtures, CI gates, and the
+  testing roadmap.
 - **`README.md`** — project overview and documentation index.
 
 When a change affects behavior, scope, or domain constraints, update the relevant

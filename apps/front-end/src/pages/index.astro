@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import ProductCard from "../components/ProductCard";
 import ArrowIcon from "../components/utils/ArrowIcon";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../utils/paths";
 
 const products = await getCollection("products");
 
@@ -119,7 +120,7 @@ const BENEFITS = [
               </h2>
             </div>
             <a
-              href="/products"
+              href={withBase("/products")}
               class="inline-flex items-center gap-2 font-bold text-cocoa-800 hover:text-blush-600"
             >
               Ver todos os produtos <ArrowIcon client:visible />
@@ -219,7 +220,7 @@ const BENEFITS = [
             gente como imagina o seu pedido.
           </p>
           <a
-            href="/products"
+            href={withBase("/products")}
             class="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-bold text-blush-600 shadow-lg transition hover:bg-cream-100"
           >
             Montar meu pedido <ArrowIcon />
