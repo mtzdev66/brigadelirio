@@ -217,17 +217,17 @@ Vitest is the only test runner. It lives in `apps/front-end` because that worksp
 the tests, the Astro build, and the React components they exercise. The root package only
 orchestrates scripts; it does not depend on Vitest or Astro.
 
-| Purpose                       | Package                                                                              | Placement                           | Status                                |
-| ----------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------- |
-| Runner                        | `vitest`                                                                             | `apps/front-end` devDependencies    | Installed                             |
-| DOM environment               | `jsdom`                                                                              | `apps/front-end` devDependencies    | Installed                             |
-| Component tests               | `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom` | `apps/front-end` devDependencies    | Installed; used from Phase 1 onward   |
-| Type checking                 | `@astrojs/check`, `typescript` (as direct dependencies)                              | `apps/front-end` devDependencies    | Installed; TypeScript pinned below 7  |
-| HTML assertions               | `node-html-parser`                                                                   | `apps/front-end` devDependencies    | Installed                             |
-| Coverage                      | `@vitest/coverage-v8`                                                                | `apps/front-end` devDependencies    | Not installed; add after the risk map |
-| End-to-end                    | `@playwright/test`                                                                   | `apps/front-end` devDependencies    | Phase 2                               |
-| Accessibility                 | `@axe-core/playwright`                                                               | `apps/front-end` devDependencies    | Phase 2                               |
-| Optional network interception | `msw`                                                                                | only if a fake client is not enough | Not needed yet                        |
+| Purpose                       | Package                                                                              | Placement                           | Status                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------- | -------------------------------------------------- |
+| Runner                        | `vitest`                                                                             | `apps/front-end` devDependencies    | Installed                                          |
+| DOM environment               | `jsdom`                                                                              | `apps/front-end` devDependencies    | Installed                                          |
+| Component tests               | `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom` | `apps/front-end` devDependencies    | Installed; used from Phase 1 onward                |
+| Type checking                 | `@astrojs/check`, `typescript` (as direct dependencies)                              | `apps/front-end` devDependencies    | Installed; TypeScript pinned below 7               |
+| HTML assertions               | `node-html-parser`                                                                   | `apps/front-end` devDependencies    | Installed                                          |
+| Coverage                      | `@vitest/coverage-v8`                                                                | `apps/front-end` devDependencies    | Not installed; add after the risk map              |
+| End-to-end                    | `@playwright/test`                                                                   | `apps/front-end` devDependencies    | Installed; Chromium desktop, mobile, and base path |
+| Accessibility                 | `@axe-core/playwright`                                                               | `apps/front-end` devDependencies    | Installed; runs in the e2e suite                   |
+| Optional network interception | `msw`                                                                                | only if a fake client is not enough | Not needed yet                                     |
 
 `typescript` must stay on a version accepted by `@astrojs/check` (currently `^6`, not
 `7.x`) so `astro check` keeps working. Dependencies belong to the workspace that uses
@@ -236,7 +236,7 @@ add a second lockfile.
 
 ## 8. Directory structure
 
-Implemented through Phase 1:
+Implemented through Phase 2:
 
 ```text
 apps/front-end/
@@ -251,6 +251,7 @@ apps/front-end/
 │   ├── setup.ts
 │   ├── fixtures/
 │   │   ├── products.fixture.json     # catalog used by fixture builds and tests
+│   │   ├── products.empty.json       # empty-catalog fixture build
 │   │   ├── products.ts               # typed fixture helpers
 │   │   └── not-an-array.json
 │   ├── unit/
@@ -264,14 +265,27 @@ apps/front-end/
 │   ├── content/
 │   │   ├── products-loader.test.ts
 │   │   └── product-schema.test.ts
-│   └── output/
-│       ├── pages.test.ts
-│       └── security.test.ts
+│   ├── output/
+│   │   ├── pages.test.ts
+│   │   ├── base-path.test.ts
+│   │   ├── empty.test.ts
+│   │   └── security.test.ts
+│   ├── e2e/
+│   │   ├── helpers.ts                # offline routing and WhatsApp interception
+│   │   ├── fixtures.ts               # e2e view of the fixture catalog
+│   │   ├── catalog.spec.ts
+│   │   ├── order-flow.spec.ts
+│   │   ├── navigation.spec.ts
+│   │   └── accessibility.spec.ts
+│   └── e2e-base/
+│       └── base-path.spec.ts         # GitHub Pages project-path smoke
 ├── scripts/
 │   ├── env-validation.mjs            # shared build-env rules
 │   ├── validate-env.mjs              # production build env gate
 │   └── build-fixture.mjs             # deterministic fixture build
-└── vitest.config.ts
+├── vitest.config.ts
+├── playwright.config.ts              # desktop + mobile Chromium against preview
+└── playwright.base.config.ts         # `/brigadelirio/` deployment smoke
 
 .github/workflows/
 └── ci.yml
@@ -288,15 +302,7 @@ apps/front-end/
 │   │   ├── product-card.test.tsx
 │   │   ├── header.test.tsx
 │   │   └── footer.test.tsx
-│   ├── content/sanity-schema.test.ts
-│   └── output/base-path.test.ts
-├── e2e/
-│   ├── catalog.spec.ts
-│   ├── order-flow.spec.ts
-│   ├── navigation.spec.ts
-│   ├── accessibility.spec.ts
-│   └── fixtures.ts
-└── playwright.config.ts
+│   └── content/sanity-schema.test.ts
 
 .github/workflows/
 └── nightly.yml
@@ -318,9 +324,15 @@ Every pull request runs (`pnpm verify` is the local equivalent):
 3. `pnpm test:unit` — L1, L2, and L3 (`tests/unit`, `tests/component`,
    `tests/content`).
 4. `pnpm build:test` — `astro build` with fixture content and a fixed seller number.
-5. `pnpm test:output` — L4 assertions over `dist/`.
-6. `playwright test --project=chromium` — critical journey, desktop and mobile (Phase 2).
-7. Secrets and artifact scan — no `.env` contents, no tokens, no source maps, no empty
+5. `pnpm build:test:empty` and `pnpm build:test:base` — empty-catalog and
+   `/brigadelirio/` outputs for the corresponding output and e2e checks.
+6. `pnpm test:output` — L4 assertions over `dist/`, `dist-empty/`, and `dist-base/`.
+7. `pnpm test:e2e` — Playwright smoke in Chromium desktop and mobile: catalog,
+   order inquiry with intercepted `wa.me`, keyboard navigation, reduced motion,
+   empty/one `<main>` landmarks, and axe serious/critical checks.
+8. `pnpm test:e2e:base` — the same preview shape under `/brigadelirio/` for GitHub
+   Pages project sites.
+9. Secrets and artifact scan — no `.env` contents, no tokens, no source maps, no empty
    `wa.me` destination, no `undefined` or `null` in rendered text (extend the current
    output security test as the artifact surface grows).
 
@@ -373,13 +385,27 @@ the DOM level.
 
 ### Phase 2 — Rendering, output, accessibility
 
-- Add static-output tests for all pages, metadata, single `<main>`, empty state, and
-  price consistency.
-- Add Playwright smoke for desktop and mobile, keyboard navigation, axe, reduced
-  motion, `/home` redirect, and base-path behavior.
-- Add security tests for secrets, storage, and unexpected outbound requests.
-- Exit criteria: the critical journey is covered in PR CI with no external network; axe
-  reports no serious or critical findings.
+Status: **complete**. Static output, empty-state, base-path, and security checks run in
+Vitest; Playwright covers the critical journey in desktop and mobile Chromium and the
+GitHub Pages base path.
+- Added `playwright.config.ts` with desktop and mobile Chromium projects. The web
+  server builds the fixture catalog before previewing, so a stale `dist/` cannot make
+  the suite pass against the wrong content.
+- Added `tests/e2e/` for catalog rendering, price consistency, the order inquiry,
+  flavor validation, quantity behavior, keyboard navigation, mobile menu ARIA state,
+  reduced motion, `/home`, and the footer year.
+- Added axe scans for home, catalog, product detail, and order pages. The suite fails
+  on serious or critical findings and also asserts exactly one `<main>` per page.
+- External hosts (Sanity CDN, Cloudinary, Google Fonts, and `wa.me`) are intercepted;
+  no test can send a real message or depend on the network.
+- Added `playwright.base.config.ts` and `tests/e2e-base/` to smoke the `/brigadelirio/`
+  project-site path end to end.
+- `catalog.spec.ts` exposed a real ordering defect: the Zod schema stripped `order`,
+  so Astro's collection returned products alphabetically. The schema now preserves
+  `order` and the page-level helper re-applies the manual order.
+- Contrast tokens were darkened where axe found serious WCAG AA failures.
+- Exit criteria met: `pnpm test:e2e` and `pnpm test:e2e:base` pass offline against the
+  fixture build, and axe reports no serious or critical findings.
 
 ### Phase 3 — Contract and resilience
 

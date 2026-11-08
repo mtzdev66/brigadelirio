@@ -4,6 +4,13 @@ node_modules/
 # Build output
 dist/
 /dist/
+dist-base/
+dist-empty/
+
+# Playwright artifacts
+playwright-report/
+test-results/
+test-results-base/
 
 # Environment variables (please create your own .env file)
 .env

@@ -74,6 +74,21 @@ const readOrder = (document: ProductDocument): number => {
 		: Number.POSITIVE_INFINITY;
 };
 
+/**
+ * Re-applies the manual order after Astro's content collection returns entries.
+ * Unordered products keep their relative source position at the end.
+ */
+export const sortProductsByOrder = <
+	T extends { data: { order?: number | undefined } },
+>(
+	products: readonly T[],
+): T[] =>
+	[...products].sort(
+		(a, b) =>
+			(a.data.order ?? Number.POSITIVE_INFINITY) -
+			(b.data.order ?? Number.POSITIVE_INFINITY),
+	);
+
 const formatIssues = (
 	issues: { path: PropertyKey[]; message: string }[],
 ): string =>

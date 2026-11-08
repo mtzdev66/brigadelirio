@@ -9,12 +9,18 @@
 		"dev": "astro dev",
 		"build": "node ./scripts/validate-env.mjs && astro build",
 		"build:test": "node ./scripts/build-fixture.mjs",
+		"build:test:empty": "PRODUCTS_FIXTURE_FILE=tests/fixtures/products.empty.json ASTRO_OUT_DIR=dist-empty node ./scripts/build-fixture.mjs",
+		"build:test:base": "ASTRO_BASE=/brigadelirio/ ASTRO_OUT_DIR=dist-base node ./scripts/build-fixture.mjs",
 		"preview": "astro preview",
+		"preview:e2e": "node ./scripts/build-fixture.mjs && astro preview --port 4322 --strictPort --ignore-lock",
+		"preview:e2e:base": "ASTRO_BASE=/brigadelirio/ ASTRO_OUT_DIR=dist-base node ./scripts/build-fixture.mjs && ASTRO_BASE=/brigadelirio/ ASTRO_OUT_DIR=dist-base astro preview --port 4323 --strictPort --ignore-lock",
 		"astro": "astro",
 		"typecheck": "astro check",
 		"test": "vitest run",
 		"test:unit": "vitest run tests/unit tests/content tests/component",
-		"test:output": "vitest run tests/output"
+		"test:output": "vitest run tests/output",
+		"test:e2e": "playwright test",
+		"test:e2e:base": "playwright test --config=playwright.base.config.ts"
 	},
 	"dependencies": {
 		"@astrojs/react": "^7.1.2",
@@ -37,9 +43,12 @@
 	},
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",
+		"@axe-core/playwright": "^4.14.0",
+		"@playwright/test": "^1.65.0",
 		"@testing-library/jest-dom": "^7.0.1",
 		"@testing-library/react": "^16.3.3",
 		"@testing-library/user-event": "^14.6.8",
+		"@types/node": "26.6.6",
 		"@vitejs/plugin-react": "^6.2.1",
 		"jsdom": "^31.0.0",
 		"node-html-parser": "^9.0.6",

@@ -45,6 +45,21 @@ describe("productSchema", () => {
 		expect(parsed.badge).toBeUndefined();
 	});
 
+	it("preserves the manual order instead of stripping it", () => {
+		const parsed = productSchema.parse({ ...validProduct, order: 7 });
+
+		expect(parsed.order).toBe(7);
+	});
+
+	it("treats the manual order as optional", () => {
+		const parsed = productSchema.parse({
+			...validProduct,
+			order: undefined,
+		});
+
+		expect(parsed.order).toBeUndefined();
+	});
+
 	it.each<[string, Partial<ProductData>]>([
 		["a blank name", { name: "" }],
 		["a blank slug", { slug: "" }],
@@ -55,6 +70,8 @@ describe("productSchema", () => {
 		["a negative price", { price: -1 }],
 		["a non-URL image", { image: "not-a-url" }],
 		["an empty flavor", { flavors: [""] }],
+		["a negative order", { order: -1 }],
+		["a fractional order", { order: 1.5 }],
 	])("rejects %s", (_label, override) => {
 		expect(
 			productSchema.safeParse({ ...validProduct, ...override }).success,

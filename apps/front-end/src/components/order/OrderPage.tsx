@@ -28,11 +28,16 @@ const OrderPage = ({
 	const [errorMessage, setErrorMessage] = useState("");
 
 	function toggleFlavor(flavor: string) {
-		setSelectedFlavors((current) =>
-			current.includes(flavor)
-				? current.filter((item) => item !== flavor)
-				: [...current, flavor],
-		);
+		setSelectedFlavors((current) => {
+			if (current.includes(flavor)) {
+				return current.filter((item) => item !== flavor);
+			}
+			if (current.length < quantity) {
+				return [...current, flavor];
+			}
+			// With a quantity of one, choosing another flavor replaces the current one.
+			return quantity === 1 ? [flavor] : current;
+		});
 		setErrorMessage("");
 	}
 
@@ -104,7 +109,9 @@ const OrderPage = ({
 								Escolha o sabor <span className="text-blush-600">*</span>
 							</legend>
 							<p className="mt-1 text-sm text-cocoa-700">
-								Você pode selecionar uma ou mais opções.
+								{quantity === 1
+									? "Escolha um sabor para cada unidade."
+									: `Escolha até ${quantity} sabores, um para cada unidade.`}
 							</p>
 							<div className="mt-4 grid gap-3 sm:grid-cols-2">
 								{product.data.flavors.map((flavor) => {
@@ -152,7 +159,11 @@ const OrderPage = ({
 							<div className="mt-3 inline-flex items-center rounded-full border border-blush-200 bg-blush-50 p-1">
 								<button
 									type="button"
-									onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+									onClick={() => {
+										const next = Math.max(1, quantity - 1);
+										setQuantity(next);
+										setSelectedFlavors((current) => current.slice(0, next));
+									}}
 									disabled={quantity === 1}
 									aria-label="Diminuir quantidade"
 									className="flex size-11 items-center justify-center rounded-full text-2xl font-medium text-cocoa-900 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-30"

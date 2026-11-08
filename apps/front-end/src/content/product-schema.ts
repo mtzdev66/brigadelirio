@@ -17,6 +17,7 @@ export const productSchema = z.object({
 	flavors: z.array(z.string().min(1)).default([]),
 	badge: z.string().optional(),
 	isFeatured: z.boolean().default(false),
+	order: z.number().int().nonnegative().optional(),
 });
 
 export type ProductData = z.infer<typeof productSchema>;

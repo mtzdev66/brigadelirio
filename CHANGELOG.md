@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   detection
 - Build-environment validation shared by production and fixture builds
 - DOM-level order form tests covering validation, quantities, and the exact WhatsApp URL
+- Playwright end-to-end suite for desktop and mobile Chromium, with offline routing
+  and intercepted WhatsApp navigation
+- axe accessibility scans for the home, catalog, product, and order pages
+- Base-path Playwright smoke suite for the `/brigadelirio/` deployment shape
 - Front-end workspace with Astro + TypeScript
 - Sanity CMS integration for product catalog
 - Static site generation for GitHub Pages deployment
@@ -28,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   exposes it to client code
 - Production builds now validate required environment variables
 - Internal links and public assets respect the configured base path
+- Order-form flavor selection now follows the chosen quantity: quantity one replaces
+  the current flavor, and lowering the quantity trims extra selections
 
 ### Deprecated
 
@@ -43,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Order and product pages rendered duplicate `<main>` landmarks
 - Pages shared generic metadata instead of per-page titles and descriptions
 - Catalog prices rendered raw instead of formatted BRL
+- Manual product `order` was stripped by the content schema, so catalog pages rendered
+  alphabetically instead of in the documented order
+- Text colors that failed WCAG AA contrast on the home, catalog, and product pages
 - Malformed product content now fails the build with the source and document index
 - Duplicate product slugs could silently overwrite a static route
 - `apps/front-end/.env` was not ignored by Git

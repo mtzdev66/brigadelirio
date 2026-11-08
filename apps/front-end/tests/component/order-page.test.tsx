@@ -88,18 +88,118 @@ describe("OrderPage", () => {
 		expect(screen.getByText(/^R\$\s72,00$/)).toBeInTheDocument();
 	});
 
+	it("only allows one flavor if quantity is 1", async () => {
+		renderOrderPage();
+
+		// Select first flavor
+		await userEvent.click(screen.getByRole("checkbox", { name: FLAVORS[0] }));
+		expect(screen.getByRole("checkbox", { name: FLAVORS[0] })).toBeChecked();
+
+		// Select second flavor
+		await userEvent.click(screen.getByRole("checkbox", { name: FLAVORS[1] }));
+
+		// First flavor should be unchecked, second should be checked
+		expect(
+			screen.getByRole("checkbox", { name: FLAVORS[0] }),
+		).not.toBeChecked();
+		expect(screen.getByRole("checkbox", { name: FLAVORS[1] })).toBeChecked();
+	});
+
+	it("allows multiple flavors if quantity is greater than 1", async () => {
+		renderOrderPage();
+
+		// Increase quantity to 2
+		const increase = screen.getByRole("button", {
+			name: "Aumentar quantidade",
+		});
+		await userEvent.click(increase);
+		expect(screen.getByLabelText("Quantidade: 2")).toBeInTheDocument();
+
+		// Select first flavor
+		await userEvent.click(screen.getByRole("checkbox", { name: FLAVORS[0] }));
+		expect(screen.getByRole("checkbox", { name: FLAVORS[0] })).toBeChecked();
+
+		// Select second flavor
+		await userEvent.click(screen.getByRole("checkbox", { name: FLAVORS[1] }));
+
+		// Both should be checked
+		expect(screen.getByRole("checkbox", { name: FLAVORS[0] })).toBeChecked();
+		expect(screen.getByRole("checkbox", { name: FLAVORS[1] })).toBeChecked();
+	});
+
+	it("limits number of selected flavors to the selected quantity", async () => {
+		renderOrderPage();
+
+		// Increase quantity to 2
+		const increase = screen.getByRole("button", {
+			name: "Aumentar quantidade",
+		});
+		await userEvent.click(increase);
+		expect(screen.getByLabelText("Quantidade: 2")).toBeInTheDocument();
+
+		// Select first flavor
+		await userEvent.click(screen.getByRole("checkbox", { name: FLAVORS[0] }));
+		expect(screen.getByRole("checkbox", { name: FLAVORS[0] })).toBeChecked();
+
+		// Select second flavor
+		await userEvent.click(screen.getByRole("checkbox", { name: FLAVORS[1] }));
+		expect(screen.getByRole("checkbox", { name: FLAVORS[1] })).toBeChecked();
+
+		// Try to select third flavor (should not be possible)
+		await userEvent.click(screen.getByRole("checkbox", { name: FLAVORS[2] }));
+		expect(
+			screen.getByRole("checkbox", { name: FLAVORS[2] }),
+		).not.toBeChecked();
+
+		// Still only 2 selected
+		expect(screen.getByRole("checkbox", { name: FLAVORS[0] })).toBeChecked();
+		expect(screen.getByRole("checkbox", { name: FLAVORS[1] })).toBeChecked();
+	});
+
+	it("drops selections beyond the new quantity when it decreases", async () => {
+		renderOrderPage();
+
+		const increase = screen.getByRole("button", {
+			name: "Aumentar quantidade",
+		});
+		const decrease = screen.getByRole("button", {
+			name: "Diminuir quantidade",
+		});
+
+		await userEvent.click(increase);
+		await userEvent.click(increase);
+		expect(screen.getByLabelText("Quantidade: 3")).toBeInTheDocument();
+
+		for (const flavor of FLAVORS) {
+			await userEvent.click(screen.getByRole("checkbox", { name: flavor }));
+		}
+
+		await userEvent.click(decrease);
+		expect(screen.getByLabelText("Quantidade: 2")).toBeInTheDocument();
+		expect(screen.getByRole("checkbox", { name: FLAVORS[0] })).toBeChecked();
+		expect(screen.getByRole("checkbox", { name: FLAVORS[1] })).toBeChecked();
+		expect(
+			screen.getByRole("checkbox", { name: FLAVORS[2] }),
+		).not.toBeChecked();
+	});
+
 	it("navigates to a correctly encoded WhatsApp inquiry", async () => {
 		vi.stubEnv("PUBLIC_BRIGADELIRIO_WHATSAPP_NUMBER", "+55 (11) 99999-9999");
 		const onNavigate = renderOrderPage();
 
-		// Selection order must be preserved in the message.
+		// 1. Select first flavor (quantity is 1)
 		await userEvent.click(screen.getByRole("checkbox", { name: "Cajuzinho" }));
+		// 2. Select second flavor (quantity is 1) -> should replace the first one
 		await userEvent.click(
 			screen.getByRole("checkbox", { name: "Chocolate ao leite" }),
 		);
+		// 3. Increase quantity to 2
 		await userEvent.click(
 			screen.getByRole("button", { name: "Aumentar quantidade" }),
 		);
+		// 4. Select third flavor (quantity is 2) -> should allow multiple
+		await userEvent.click(screen.getByRole("checkbox", { name: "Beijinho" }));
+		// 5. Notes preserve special characters through URL encoding.
 		fireEvent.change(screen.getByLabelText(/Observações/), {
 			target: { value: "  sem açúcar\nembalar 50% + café #1  " },
 		});
@@ -123,7 +223,7 @@ describe("OrderPage", () => {
 			"Olá! Gostaria de solicitar um pedido na *Brigadelirio*.",
 		);
 		expect(message).toContain("*Brigadeiros clássicos*");
-		expect(message).toContain("Sabores: Cajuzinho, Chocolate ao leite");
+		expect(message).toContain("Sabores: Chocolate ao leite, Beijinho");
 		expect(message).toContain("Quantidade: 2");
 		expect(message).toContain(`Valor unitário: ${formatBRL(36)}`);
 		expect(message).toContain(`Subtotal: ${formatBRL(72)}`);

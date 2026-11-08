@@ -5,12 +5,16 @@ import sanity from "@sanity/astro";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
+const base = process.env.ASTRO_BASE ?? "/";
+
 // https://astro.build/config
 export default defineConfig({
 	site: "https://www.brigadelirio.com",
+	base,
+	outDir: process.env.ASTRO_OUT_DIR ?? "./dist",
 	vite: { plugins: [tailwindcss()] },
 	redirects: {
-		"/home": "/",
+		"/home": base,
 	},
 	integrations: [
 		sanity({

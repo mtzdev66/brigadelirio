@@ -15,11 +15,15 @@
 		"dev": "pnpm --filter front-end dev",
 		"build": "pnpm --filter front-end build",
 		"build:test": "pnpm --filter front-end build:test",
+		"build:test:empty": "pnpm --filter front-end build:test:empty",
+		"build:test:base": "pnpm --filter front-end build:test:base",
 		"typecheck": "pnpm --filter front-end typecheck",
 		"test": "pnpm --filter front-end test",
 		"test:unit": "pnpm --filter front-end test:unit",
 		"test:output": "pnpm --filter front-end test:output",
-		"verify": "pnpm lint:ci && pnpm typecheck && pnpm test:unit && pnpm build:test && pnpm test:output"
+		"test:e2e": "pnpm --filter front-end test:e2e",
+		"test:e2e:base": "pnpm --filter front-end test:e2e:base",
+		"verify": "pnpm lint:ci && pnpm typecheck && pnpm test:unit && pnpm build:test && pnpm build:test:empty && pnpm build:test:base && pnpm test:output && pnpm test:e2e && pnpm test:e2e:base"
 	},
 	"devEngines": {
 		"packageManager": {

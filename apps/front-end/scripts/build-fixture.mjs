@@ -1,9 +1,13 @@
 import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateBuildEnv } from "./env-validation.mjs";
 
-const fixturePath = fileURLToPath(
+const defaultFixturePath = fileURLToPath(
 	new URL("../tests/fixtures/products.fixture.json", import.meta.url),
+);
+const fixturePath = resolve(
+	process.env.PRODUCTS_FIXTURE_FILE ?? defaultFixturePath,
 );
 
 const env = {

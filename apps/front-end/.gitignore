@@ -1,5 +1,12 @@
 # build output
 dist/
+dist-base/
+dist-empty/
+
+# playwright artifacts
+playwright-report/
+test-results/
+test-results-base/
 
 # generated types
 .astro/
