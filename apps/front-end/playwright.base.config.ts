@@ -4,7 +4,7 @@ const PORT = 4323;
 const baseURL = `http://localhost:${PORT}/brigadelirio/`;
 
 /**
- * Smoke test for the GitHub Pages project-site deployment shape. It builds and
+ * Smoke test for the Cloudflare Pages project-site deployment shape. It builds and
  * serves the fixture catalog under `/brigadelirio/` so root-relative links and
  * redirects cannot silently break in production.
  */

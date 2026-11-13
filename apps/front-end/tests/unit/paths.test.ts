@@ -16,7 +16,7 @@ describe("withBase", () => {
 		);
 	});
 
-	it("prefixes paths for a GitHub Pages base path", () => {
+	it("prefixes paths for a Cloudflare Pages base path", () => {
 		vi.stubEnv("BASE_URL", "/brigadelirio/");
 
 		expect(withBase("/")).toBe("/brigadelirio/");

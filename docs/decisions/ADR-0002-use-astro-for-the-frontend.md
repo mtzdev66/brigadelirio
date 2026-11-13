@@ -18,7 +18,7 @@ Use Astro with TypeScript to implement the public website. Prefer server-rendere
 
 ### Positive
 
-- Static pages are well suited to a catalog and can be hosted on GitHub Pages.
+- Static pages are well suited to a catalog and can be hosted on Cloudflare Pages.
 - Less client-side JavaScript is needed for the main browsing experience.
 - TypeScript supports safer refactoring and clear content types.
 

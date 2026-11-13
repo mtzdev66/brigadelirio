@@ -78,7 +78,7 @@ These were found during the audit. Each should get a failing test before a fix.
    `isFeatured` field (`pages/index.astro:129`).
 9. There are no empty, error, or 404 states.
 10. Twelve hardcoded root-relative URLs (`href="/..."`, `/favicon.svg`) conflict with
-    the documented GitHub Pages base-path requirement.
+    the documented Cloudflare Pages base-path requirement.
 11. `apps/front-end/.gitignore:17` contains `!.env`, so the app's `.env` is not ignored
     and appears as untracked in `git status`.
 12. The catalog currently contains no `<main>`-level empty state and the loader has no
@@ -278,7 +278,7 @@ apps/front-end/
 │   │   ├── navigation.spec.ts
 │   │   └── accessibility.spec.ts
 │   └── e2e-base/
-│       └── base-path.spec.ts         # GitHub Pages project-path smoke
+│       └── base-path.spec.ts         # Cloudflare Pages project-path smoke
 ├── scripts/
 │   ├── env-validation.mjs            # shared build-env rules
 │   ├── validate-env.mjs              # production build env gate
@@ -387,7 +387,7 @@ the DOM level.
 
 Status: **complete**. Static output, empty-state, base-path, and security checks run in
 Vitest; Playwright covers the critical journey in desktop and mobile Chromium and the
-GitHub Pages base path.
+Cloudflare Pages base path.
 - Added `playwright.config.ts` with desktop and mobile Chromium projects. The web
   server builds the fixture catalog before previewing, so a stale `dist/` cannot make
   the suite pass against the wrong content.
@@ -444,7 +444,7 @@ written. Record the answer in the relevant document.
    manual order" the intended behavior?
 4. **Quantity limit.** What is the maximum quantity per item, and how should exceeding
    it be communicated?
-5. **Deployment target.** Custom domain (current configuration) or GitHub Pages project
+5. **Deployment target.** Custom domain (current configuration) or Cloudflare Pages project
    subpath? This determines whether base-path coverage is mandatory.
 6. **Products without flavors.** The form cannot be submitted for them. Should the
    flavor step be skipped, ordering be blocked, or content be rejected at build time?

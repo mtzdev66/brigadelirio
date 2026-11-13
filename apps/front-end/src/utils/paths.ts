@@ -1,9 +1,9 @@
 /**
  * Prefixes a site-root path with Astro's configured base path.
  *
- * GitHub Pages project sites are served from a subpath, so hardcoded
- * root-relative URLs break in production. Always use this helper for internal
- * links and public assets.
+ * Static hosting platforms such as Cloudflare Pages serve project sites from a
+ * subpath, so hardcoded root-relative URLs break in production. Always use this
+ * helper for internal links and public assets.
  */
 export const withBase = (path: string): string => {
 	if (/^[a-z][a-z0-9+.-]*:/i.test(path) || path.startsWith("//")) {

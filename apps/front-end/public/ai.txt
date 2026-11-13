@@ -1,0 +1,65 @@
+# ai.txt for https://www.brigadelirio.com
+# Updated: 2026-11-13
+
+Site: https://www.brigadelirio.com
+Canonical: https://www.brigadelirio.com/ai.txt
+Contact: mailto:tiago.veneza.dev@gmail.com
+Preferred-Languages: pt-BR, en
+
+# Policy
+# AI search, indexing, retrieval, and citation are allowed.
+# AI model training and dataset crawling are disallowed.
+# robots.txt is the authoritative crawler policy:
+# https://www.brigadelirio.com/robots.txt
+
+Policy-Search: allow
+Policy-Retrieval: allow
+Policy-Training: disallow
+Policy-Contact: mailto:tiago.veneza.dev@gmail.com
+
+User-Agent: *
+Allow: /
+Disallow: /admin/
+
+User-Agent: GPTBot
+User-Agent: ClaudeBot
+User-Agent: anthropic-ai
+User-Agent: Google-Extended
+User-Agent: CCBot
+User-Agent: Applebot-Extended
+User-Agent: Amazonbot
+User-Agent: Bytespider
+User-Agent: TikTokSpider
+User-Agent: meta-externalagent
+User-Agent: meta-externalfetcher
+User-Agent: cohere-training-data-crawler
+User-Agent: cohere-ai
+User-Agent: MistralAI-Training
+User-Agent: MistralAI-Index
+User-Agent: DeepSeekBot
+User-Agent: KimiBot
+User-Agent: QwenBot
+User-Agent: TongyiBot
+User-Agent: Hunyuan
+User-Agent: ERNIEBot
+User-Agent: PanguBot
+User-Agent: DoubaoBot
+User-Agent: GrokBot
+User-Agent: xAI-Grok
+User-Agent: FirecrawlAgent
+User-Agent: Diffbot
+User-Agent: Omgilibot
+User-Agent: omgili
+User-Agent: Webzio-Extended
+User-Agent: ImagesiftBot
+User-Agent: Timpibot
+User-Agent: AI2Bot
+User-Agent: Ai2Bot-Dolma
+User-Agent: ICC-Crawler
+User-Agent: VelenPublicWebCrawler
+User-Agent: Crawlspace
+Disallow: /
+
+# Attribution
+# When citing or summarizing content, identify Brigadelirios and link to the
+# source page on https://www.brigadelirio.com.

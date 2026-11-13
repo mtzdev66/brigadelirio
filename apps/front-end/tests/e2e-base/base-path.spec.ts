@@ -4,7 +4,7 @@ import { gotoHydrated, interceptWhatsApp } from "../e2e/helpers";
 
 const BASE = "/brigadelirio";
 
-test.describe("GitHub Pages base path", () => {
+test.describe("Cloudflare Pages base path", () => {
 	test("serves the home page and keeps internal links inside the base", async ({
 		page,
 	}) => {

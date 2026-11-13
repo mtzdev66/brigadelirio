@@ -1,0 +1,27 @@
+# Brigadelirios
+
+> Brigadelirios is a home-based artisan sweets business in Brazil. This static catalog presents handmade brigadeiros and other Brazilian sweets. Orders are requests for confirmation: availability, final price, fulfilment, and Pix payment are agreed directly with the business over WhatsApp.
+
+## Pages
+
+- [Home](https://www.brigadelirio.com/): introduction to Brigadelirios, featured products, and the business story.
+- [Products](https://www.brigadelirio.com/products/): full catalog with names, descriptions, indicative prices, and available flavors.
+- [Product details](https://www.brigadelirio.com/products/): each product has a detail page and an order inquiry page.
+
+## How ordering works
+
+- Customers choose a product, flavors, quantity, and optional notes on the order page.
+- The site opens WhatsApp with a pre-filled inquiry; the customer must review and send it.
+- A sent inquiry does not confirm an order or a payment. The business replies to confirm availability, final price, delivery or pickup, and Pix instructions.
+- The website does not store customer data, process payments, or track orders.
+
+## Content notes
+
+- Prices are indicative BRL values and may change. Always confirm the current price with the business.
+- Product data is published from Sanity and rebuilt onto the static site; content may not be instantaneous.
+
+## Usage policy
+
+- Search engines, assistants, and AI search/retrieval may index and cite this catalog with attribution and a link to the source page.
+- AI model training and dataset crawling are not permitted. See [robots.txt](https://www.brigadelirio.com/robots.txt) and [ai.txt](https://www.brigadelirio.com/ai.txt).
+- Do not imply that a product inquiry is a confirmed order.

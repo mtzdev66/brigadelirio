@@ -22,9 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Base-path Playwright smoke suite for the `/brigadelirio/` deployment shape
 - Front-end workspace with Astro + TypeScript
 - Sanity CMS integration for product catalog
-- Static site generation for GitHub Pages deployment
+- Static site generation for Cloudflare Pages deployment
 - WhatsApp order inquiry flow
 - Mobile-first responsive design
+- Static discoverability files: generated sitemap via `@astrojs/sitemap`, plus manual
+  `robots.txt`, `llms.txt`, `ai.txt`, and `.well-known/security.txt`
 
 ### Changed
 

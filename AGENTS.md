@@ -8,7 +8,7 @@ Read this file first; follow the linked documents for details.
 Brigadelirios is a static product catalog for a home-based artisan sweets business.
 Customers browse products and start an order inquiry through a pre-filled WhatsApp
 message; the business confirms availability, price, fulfilment, and Pix payment manually.
-- **Stack:** Astro + TypeScript, Sanity (CMS), GitHub Pages (static hosting), WhatsApp.
+- **Stack:** Astro + TypeScript, Sanity (CMS), Cloudflare Pages (static hosting), WhatsApp.
 - **MVP:** no custom backend, transactional database, authentication, or payment
   integration. Do not add one unless an ADR explicitly accepts it.
 - **Docs to read before changing architecture:**

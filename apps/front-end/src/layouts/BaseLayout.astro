@@ -5,6 +5,7 @@ import Header from "../components/header/Header";
 import { getRouteActiveNav } from "../components/header/nav";
 import { withBase } from "../utils/paths";
 
+const DEFAULT_AUTHOR = "Brigadelirios";
 const DEFAULT_TITLE = "Brigadelirios | Brigadeiros artesanais";
 const DEFAULT_DESCRIPTION =
 	"Brigadeiros artesanais feitos com afeto. Conheça nossos sabores e faça sua encomenda pelo WhatsApp.";
@@ -14,12 +15,14 @@ const DEFAULT_OG_IMAGE =
 interface Props {
 	title?: string;
 	description?: string;
+  author ?: string;
 	image?: string;
 }
 
 const {
 	title = DEFAULT_TITLE,
 	description = DEFAULT_DESCRIPTION,
+  author = DEFAULT_AUTHOR,
 	image = DEFAULT_OG_IMAGE,
 } = Astro.props;
 
@@ -34,7 +37,7 @@ const activeNav = getRouteActiveNav(Astro.url.pathname);
 		<meta name="viewport" content="width=device-width" />
 		<meta name="theme-color" content="#fffbf6" />
 		<meta name="description" content={description} />
-		<meta name="author" content="Tiago Veneza" />
+    <meta name="author" content={author} />
 		<link rel="canonical" href={canonicalUrl} />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Brigadelirios" />

@@ -31,7 +31,12 @@ const Footer = ({ isBackToTopVisible = false }: FooterProps) => {
 				</a>
 			</nav>
 			<p className="mt-2 text-xs text-blush-200/65">
-				© {new Date().getFullYear()} Brigadelirio. Feito com carinho.
+				© {new Date().getFullYear()} Brigadelirio
+			</p>
+			<p className="mt-2 text-xs text-blush-200/65">
+				<a target="_blank" rel="noopener" href="https://github.com/TiagoVeneza">
+					Feito com carinho por Tiago Veneza
+				</a>
 			</p>
 			<button
 				type="button"
