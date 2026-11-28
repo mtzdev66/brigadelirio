@@ -476,12 +476,12 @@ written. Record the answer in the relevant document.
 Recent changes added a centralized discount and pricing system, covered by tests
 in the existing layers:
 
-| Feature / behavior                                        | U   | C   | P   | O   | E   | A   | S   | Priority |
-| -------------------------------------------------------- | ---- | --- | --- | --- | --- | --- | --- | -------- |
-| `getProductPricing`: percentage and fixed discounts    | ●   |     |     |     |     |     |     | P0       |
-| `getProductPricing`: invalid/missing discounts          | ●   |     |     |     |     |     |     | P0       |
-| UI: original price, discount label, final price         | ●   | ●   |     |     |     |     |     | P0       |
-| UI: no discount, price only                              | ●   | ●   |     |     |     |     |     | P0       |
-| WhatsApp: discount details and subtotal calculation     | ●   |     |     |     |     |     |     | P0       |
+| Feature / behavior                                  | U   | C   | P   | O   | E   | A   | S   | Priority |
+| --------------------------------------------------- | --- | --- | --- | --- | --- | --- | --- | -------- |
+| `getProductPricing`: percentage and fixed discounts | ●   |     |     |     |     |     |     | P0       |
+| `getProductPricing`: invalid/missing discounts      | ●   |     |     |     |     |     |     | P0       |
+| UI: original price, discount label, final price     | ●   | ●   |     |     |     |     |     | P0       |
+| UI: no discount, price only                         | ●   | ●   |     |     |     |     |     | P0       |
+| WhatsApp: discount details and subtotal calculation | ●   |     |     |     |     |     |     | P0       |
 
 ## 14. Maintenance

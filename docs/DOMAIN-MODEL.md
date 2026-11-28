@@ -28,9 +28,9 @@ A `Product` is an item the business presents in its public catalog.
 | `category`            | No                         | Optional category used to group products.                           |
 | `price`               | Depends on business policy | Displayed price, if the business chooses to publish it.             |
 | `availableForInquiry` | Yes                        | Whether the product should be presented as available for inquiries. |
-| `discountType`        | No                         | Type of discount (e.g. percentage or fixed value).                |
-| `discountValue`      | No                         | The value of the discount.                                          |
-| `badge`               | No                         | Optional badge for product status (e.g. "Mais pedido").               |
+| `discountType`        | No                         | Type of discount (e.g. percentage or fixed value).                  |
+| `discountValue`       | No                         | The value of the discount.                                          |
+| `badge`               | No                         | Optional badge for product status (e.g. "Mais pedido").             |
 
 Sanity provides the document identity and image asset references. Fields should remain minimal; add attributes such as ingredients, allergens, portion size, lead time, or variants only when the business confirms that they are useful and can maintain them accurately.
 
