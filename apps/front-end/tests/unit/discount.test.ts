@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getProductPricing } from "../../src/components/utils/discount";
 import { formatBRLString } from "../../src/components/utils/currency";
+import { getProductPricing } from "../../src/components/utils/discount";
 
 describe("getProductPricing", () => {
 	it("keeps the regular price when no discount is configured", () => {
@@ -73,13 +73,16 @@ describe("getProductPricing", () => {
 		["a fixed value above the price", 40, "value" as const, 50],
 		["a zero fixed value", 40, "value" as const, 0],
 		["a non-finite fixed value", 40, "value" as const, Number.NaN],
-	])("ignores %s so the product keeps its regular price", (_label, price, type, value) => {
-		const pricing = getProductPricing(price, type, value);
+	])(
+		"ignores %s so the product keeps its regular price",
+		(_label, price, type, value) => {
+			const pricing = getProductPricing(price, type, value);
 
-		expect(pricing.hasDiscount).toBe(false);
-		expect(pricing.finalPrice).toBe(price);
-		expect(pricing.discount).toBeNull();
-	});
+			expect(pricing.hasDiscount).toBe(false);
+			expect(pricing.finalPrice).toBe(price);
+			expect(pricing.discount).toBeNull();
+		},
+	);
 
 	it("ignores a percentage that rounds the final price down to zero", () => {
 		const pricing = getProductPricing(0.01, "percentage", 99.9);

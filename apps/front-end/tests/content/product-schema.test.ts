@@ -151,12 +151,12 @@ describe("productSchema", () => {
 		["a fractional order", { order: 1.5 }],
 		["a discount value without a type", { discountValue: 10 }],
 		["a discount type without a value", { discountType: "percentage" }],
-		["a zero percentage discount", { discountType: "percentage", discountValue: 0 }],
-		["a negative discount", { discountType: "percentage", discountValue: -5 }],
 		[
-			"a 100% discount",
-			{ discountType: "percentage", discountValue: 100 },
+			"a zero percentage discount",
+			{ discountType: "percentage", discountValue: 0 },
 		],
+		["a negative discount", { discountType: "percentage", discountValue: -5 }],
+		["a 100% discount", { discountType: "percentage", discountValue: 100 }],
 		[
 			"a percentage discount above 100%",
 			{ discountType: "percentage", discountValue: 150 },

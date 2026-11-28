@@ -179,7 +179,9 @@ describe("generated pages", () => {
 			expect(cardText, product.slug).toContain(
 				normalize(formatBRLString(pricing.originalPrice)),
 			);
-			expect(cardText, product.slug).toContain(normalize(pricing.discount.label));
+			expect(cardText, product.slug).toContain(
+				normalize(pricing.discount.label),
+			);
 			expect(card?.querySelector("del"), product.slug).not.toBeNull();
 
 			const detail = await readPage(`products/${product.slug}/index.html`);
@@ -192,7 +194,9 @@ describe("generated pages", () => {
 			expect(detailText, product.slug).toContain(
 				normalize(formatBRLString(pricing.originalPrice)),
 			);
-			expect(detailText, product.slug).toContain(normalize(pricing.discount.label));
+			expect(detailText, product.slug).toContain(
+				normalize(pricing.discount.label),
+			);
 			expect(detail.querySelector("del"), product.slug).not.toBeNull();
 
 			if (!product.availableForInquiry) {
@@ -206,7 +210,9 @@ describe("generated pages", () => {
 				normalize(formatBRLString(pricing.finalPrice)),
 			);
 			expect(orderText, product.slug).toContain("por unidade!");
-			expect(orderText, product.slug).toContain(normalize(pricing.discount.label));
+			expect(orderText, product.slug).toContain(
+				normalize(pricing.discount.label),
+			);
 			expect(order.querySelector("del"), product.slug).not.toBeNull();
 		}
 	});
@@ -233,9 +239,7 @@ describe("generated pages", () => {
 
 			expect(card, product.slug).toBeDefined();
 			expect(card?.querySelector("del"), product.slug).toBeNull();
-			expect(normalize(card?.text), product.slug).not.toContain(
-				"de desconto",
-			);
+			expect(normalize(card?.text), product.slug).not.toContain("de desconto");
 		}
 	});
 

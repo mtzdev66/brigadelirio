@@ -102,9 +102,7 @@ describe("OrderPage", () => {
 			/>,
 		);
 
-		expect(screen.getByText(/por unidade!/)).toHaveTextContent(
-			/R\$\s32,00/,
-		);
+		expect(screen.getByText(/por unidade!/)).toHaveTextContent(/R\$\s32,00/);
 
 		const originalPrices = container.querySelectorAll("del");
 

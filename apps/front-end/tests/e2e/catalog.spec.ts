@@ -167,9 +167,11 @@ test.describe("Catalog and product rendering", () => {
 	test("promotional products show original, discounted, and discount label", async ({
 		page,
 	}) => {
-		const promotionalProducts = [discountedProduct, fixedDiscountProduct].filter(
-			(product): product is NonNullable<typeof discountedProduct> =>
-				Boolean(product),
+		const promotionalProducts = [
+			discountedProduct,
+			fixedDiscountProduct,
+		].filter((product): product is NonNullable<typeof discountedProduct> =>
+			Boolean(product),
 		);
 
 		expect(promotionalProducts.length).toBeGreaterThan(0);
