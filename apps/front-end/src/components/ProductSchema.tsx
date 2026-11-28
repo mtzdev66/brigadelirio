@@ -53,12 +53,7 @@ const ProductSchema = ({ product }: Props) => {
 	const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 
 	return (
-		<script
-			type="application/ld+json"
-			dangerouslySetInnerHTML={{
-				__html: safeJsonLd,
-			}}
-		/>
+		<script type="application/ld+json">{safeJsonLd}</script>
 	);
 };
 

@@ -30,11 +30,11 @@ const FormattedPrice = ({
 
 	return (
 		<span className={className}>
-			{formatBRL(value).map((part, index) => {
+			{formatBRL(value).map((part) => {
 				const isMainValue = part.type === "integer";
 				return (
 					<span
-						key={`${part.type}-${index}`}
+						key={`${part.type}-${part.value}`}
 						className={isMainValue ? sizeClass : subSizeClass}
 					>
 						{part.value}
