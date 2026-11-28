@@ -53,3 +53,9 @@ Workspace rules:
 
 When a change affects behavior, scope, or domain constraints, update the relevant
 document. Record significant architectural decisions as ADRs.
+
+## Git and Commits
+
+- When committing changes, strive for granularity.
+- Separate different types of changes into different commits (e.g., documentation updates, feature work, and test changes).
+- Use clear, descriptive commit messages.
