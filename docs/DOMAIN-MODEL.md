@@ -28,6 +28,9 @@ A `Product` is an item the business presents in its public catalog.
 | `category`            | No                         | Optional category used to group products.                           |
 | `price`               | Depends on business policy | Displayed price, if the business chooses to publish it.             |
 | `availableForInquiry` | Yes                        | Whether the product should be presented as available for inquiries. |
+| `discountType`        | No                         | Type of discount (e.g. percentage or fixed value).                |
+| `discountValue`      | No                         | The value of the discount.                                          |
+| `badge`               | No                         | Optional badge for product status (e.g. "Mais pedido").               |
 
 Sanity provides the document identity and image asset references. Fields should remain minimal; add attributes such as ingredients, allergens, portion size, lead time, or variants only when the business confirms that they are useful and can maintain them accurately.
 
@@ -125,7 +128,7 @@ flowchart TD
 - Quantity must be a positive integer.
 - If a displayed price is present, it must be a valid non-negative monetary amount; the UI should format it as BRL.
 - If no price is published, the inquiry message must not invent one.
-- An unavailable product should not be presented as available for inquiry. The business must still confirm availability manually.
+- An unavailable product should not be presented as available for inquiries. The business must still confirm availability manually.
 - Product names, notes, and other user-controlled text must be URL-encoded when included in a WhatsApp link.
 - Any subtotal shown is an estimate based on the current catalog snapshot, not a binding quote.
 - The generated message must make it clear that the business needs to confirm availability and final price.

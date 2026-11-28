@@ -16,6 +16,7 @@
 		],
 		"badge": "Mais pedido",
 		"isFeatured": true,
+		"availableForInquiry": true,
 		"order": 1
 	},
 	{
@@ -30,6 +31,7 @@
 		"flavors": ["Chocolate belga", "Doce de leite"],
 		"badge": "Para presentear",
 		"isFeatured": true,
+		"availableForInquiry": true,
 		"order": 2
 	},
 	{
@@ -43,6 +45,7 @@
 		"imageAlt": "Mesa de doces brasileiros artesanais",
 		"flavors": [],
 		"isFeatured": false,
+		"availableForInquiry": true,
 		"order": 3
 	},
 	{
@@ -56,6 +59,55 @@
 		"imageAlt": "Doces artesanais variados em uma bandeja",
 		"flavors": ["Limão", "Café"],
 		"isFeatured": false,
+		"availableForInquiry": true,
 		"order": 4
+	},
+	{
+		"id": "torta-de-limao",
+		"slug": "torta-de-limao",
+		"name": "Torta de limão",
+		"shortDescription": "Uma torta fresquinha para quem gosta de equilíbrio entre doce e azedinho.",
+		"description": "Massa crocante, recheio cremoso de limão e cobertura delicada, preparada em pequenas fornadas.",
+		"price": 42,
+		"image": "https://cdn.sanity.io/images/fixture/production/Za9Lm2NpQrStUvWxYzAbCd-1200x900.jpg",
+		"imageAlt": "Torta de limão artesanal com cobertura cremosa",
+		"flavors": ["Limão"],
+		"badge": "Sob medida",
+		"isFeatured": false,
+		"availableForInquiry": false,
+		"order": 5
+	},
+	{
+		"id": "brigadeiros-promocionais",
+		"slug": "brigadeiros-promocionais",
+		"name": "Brigadeiros promocionais",
+		"shortDescription": "Nossa seleção clássica com desconto especial para adoçar o dia.",
+		"description": "Uma caixa com brigadeiros artesanais variados, feita em pequenas fornadas com ingredientes selecionados.",
+		"price": 40,
+		"discountType": "percentage",
+		"discountValue": 20,
+		"image": "https://cdn.sanity.io/images/fixture/production/PromoPercentage-1200x900.jpg",
+		"imageAlt": "Brigadeiros variados em promoção",
+		"flavors": ["Chocolate ao leite", "Beijinho"],
+		"isFeatured": false,
+		"availableForInquiry": true,
+		"order": 6
+	},
+	{
+		"id": "caixa-afeto-promocional",
+		"slug": "caixa-afeto-promocional",
+		"name": "Caixa Afeto promocional",
+		"shortDescription": "Uma caixa presenteável com desconto fixo para celebrar.",
+		"description": "Nossa caixa presenteável reúne sabores escolhidos por você em uma embalagem delicada.",
+		"price": 60,
+		"discountType": "value",
+		"discountValue": 15,
+		"image": "https://cdn.sanity.io/images/fixture/production/PromoValue-1200x900.jpg",
+		"imageAlt": "Caixa de doces artesanais em promoção",
+		"flavors": ["Chocolate belga", "Doce de leite"],
+		"badge": "Especial",
+		"isFeatured": false,
+		"availableForInquiry": true,
+		"order": 7
 	}
 ]

@@ -78,6 +78,7 @@ The roadmap describes intended outcomes, not fixed calendar dates. Work may be r
 - [ ] Let customers select a quantity.
 - [ ] Include product name, quantity, and displayed unit price in the message.
 - [ ] If multi-product selection is supported in the first release, include each selected item and the estimated subtotal.
+- [ ] Include applied promotional discounts (percentage or fixed value) and calculated subtotals in the inquiry message.
 - [ ] Support optional customer notes.
 - [ ] Encode the WhatsApp message safely for a `wa.me` URL.
 - [ ] Include a clear statement that availability and final price must be confirmed by the business.
@@ -90,6 +91,7 @@ The roadmap describes intended outcomes, not fixed calendar dates. Work may be r
 - Product names containing accents, punctuation, and line breaks do not corrupt the generated URL or message.
 - Quantities are validated as positive integers within a reasonable UI limit.
 - Any displayed subtotal is calculated from the selected product data and is labelled as indicative.
+- Promotional discounts (percentage or fixed value) are correctly reflected in the unit price and subtotal shown in the message.
 - The message does not claim that an order is confirmed or that payment has been made.
 - The business confirms product availability, final pricing, fulfilment details, and Pix instructions manually.
 

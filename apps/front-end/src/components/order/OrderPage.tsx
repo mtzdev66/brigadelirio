@@ -1,9 +1,11 @@
 import { useState } from "react";
 import type { Product } from "../../../types";
 import { withBase } from "../../utils/paths";
+import PriceDisplay from "../PriceDisplay";
 import { createOrderMessage, createWhatsAppUrl } from "../services/whatsapp";
 import ArrowIcon from "../utils/ArrowIcon";
-import { formatBRL } from "../utils/currency";
+import { getProductPricing } from "../utils/discount";
+import FormattedPrice from "./FormattedPrice";
 
 interface OrderPageProps {
 	product: Product;
@@ -26,6 +28,12 @@ const OrderPage = ({
 	const [quantity, setQuantity] = useState(1);
 	const [notes, setNotes] = useState("");
 	const [errorMessage, setErrorMessage] = useState("");
+
+	const pricing = getProductPricing(
+		product.data.price,
+		product.data.discountType,
+		product.data.discountValue,
+	);
 
 	function toggleFlavor(flavor: string) {
 		setSelectedFlavors((current) => {
@@ -83,7 +91,12 @@ const OrderPage = ({
 								{product.data.name}
 							</h1>
 							<p className="mt-2 font-bold text-blush-600">
-								{formatBRL(product.data.price)} por unidade!
+								<PriceDisplay
+									price={product.data.price}
+									discountType={product.data.discountType}
+									discountValue={product.data.discountValue}
+								/>{" "}
+								por unidade!
 							</p>
 						</div>
 					</aside>
@@ -196,10 +209,13 @@ const OrderPage = ({
 								<p className="text-xs font-medium uppercase tracking-wider text-cocoa-700">
 									Valor unitário
 								</p>
-								<p className="mt-1 font-semibold text-cocoa-900">
-									{product.data.price === null
-										? "Sob consulta"
-										: formatBRL(product.data.price)}
+								<p className="mt-1 text-xl font-semibold text-cocoa-900">
+									<PriceDisplay
+										price={product.data.price}
+										discountType={product.data.discountType}
+										discountValue={product.data.discountValue}
+										variant="small"
+									/>
 								</p>
 							</div>
 							<div>
@@ -212,10 +228,12 @@ const OrderPage = ({
 								<p className="text-xs font-medium uppercase tracking-wider text-cocoa-700">
 									Subtotal
 								</p>
-								<p className="mt-1 font-semibold text-blush-600">
-									{product.data.price === null
-										? "A confirmar"
-										: formatBRL(product.data.price * quantity)}
+								<p className="mt-1 text-xl font-semibold text-blush-600">
+									{pricing.finalPrice === null ? (
+										"A confirmar"
+									) : (
+										<FormattedPrice value={pricing.finalPrice * quantity} />
+									)}
 								</p>
 							</div>
 						</div>

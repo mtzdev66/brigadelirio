@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { formatBRL } from "../../src/components/utils/currency";
-import { catalogProduct, productNames, products } from "./fixtures";
+import { formatBRLString } from "../../src/components/utils/currency";
+import { getProductPricing } from "../../src/components/utils/discount";
+import {
+	catalogProduct,
+	discountedProduct,
+	fixedDiscountProduct,
+	productNames,
+	products,
+} from "./fixtures";
 import { gotoHydrated } from "./helpers";
 
 const normalize = (value: string): string =>
@@ -38,6 +45,7 @@ test.describe("Catalog and product rendering", () => {
 			await expect(
 				page.getByRole("link", {
 					name: `Ver detalhes de ${product.name}`,
+					exact: true,
 				}),
 			).toHaveAttribute("href", `/products/${product.slug}`);
 		}
@@ -51,7 +59,7 @@ test.describe("Catalog and product rendering", () => {
 		await expect(
 			page
 				.locator("article", { hasText: catalogProduct.name })
-				.getByText(normalize(formatBRL(catalogProduct.price))),
+				.getByText(normalize(formatBRLString(catalogProduct.price))),
 		).toBeVisible();
 
 		await page
@@ -68,7 +76,7 @@ test.describe("Catalog and product rendering", () => {
 		).toBeVisible();
 		await expect(
 			page.getByText(
-				normalize(`A partir de ${formatBRL(catalogProduct.price)}`),
+				normalize(`A partir de ${formatBRLString(catalogProduct.price)}`),
 			),
 		).toBeVisible();
 		await expect(
@@ -76,7 +84,7 @@ test.describe("Catalog and product rendering", () => {
 		).toHaveAttribute("href", `/products/${catalogProduct.slug}/order`);
 	});
 
-	test("every product slug renders its detail and order pages", async ({
+	test("every product slug renders its detail page and available products render an order page", async ({
 		page,
 	}) => {
 		for (const product of products) {
@@ -93,6 +101,16 @@ test.describe("Catalog and product rendering", () => {
 				await expect(page.getByText(flavor, { exact: true })).toBeVisible();
 			}
 
+			if (!product.availableForInquiry) {
+				await expect(
+					page.getByRole("link", { name: /personalizar pedido/i }),
+				).toHaveCount(0);
+				await expect(
+					page.getByText(/este produto está indisponível no momento/i),
+				).toBeVisible();
+				continue;
+			}
+
 			await gotoHydrated(page, `/products/${product.slug}/order`);
 
 			await expect(
@@ -101,6 +119,28 @@ test.describe("Catalog and product rendering", () => {
 			await expect(page.locator('input[name="sabores"]')).toHaveCount(
 				product.flavors.length,
 			);
+		}
+	});
+
+	test("catalog and detail pages show each product's availability status", async ({
+		page,
+	}) => {
+		await gotoHydrated(page, "/products");
+
+		for (const product of products) {
+			const label = product.availableForInquiry ? "Disponível" : "Indisponível";
+			const card = page.locator("article").filter({
+				has: page.locator(`a[href$="/${product.slug}"]`),
+			});
+			await expect(card.getByText(label, { exact: true })).toBeVisible();
+		}
+
+		for (const product of products) {
+			const label = product.availableForInquiry ? "Disponível" : "Indisponível";
+
+			await gotoHydrated(page, `/products/${product.slug}`);
+
+			await expect(page.getByText(label, { exact: true })).toBeVisible();
 		}
 	});
 
@@ -122,5 +162,64 @@ test.describe("Catalog and product rendering", () => {
 				page.getByText(catalogProduct.badge as string, { exact: true }),
 			).toHaveCount(0);
 		}
+	});
+
+	test("promotional products show original, discounted, and discount label", async ({
+		page,
+	}) => {
+		const promotionalProducts = [discountedProduct, fixedDiscountProduct].filter(
+			(product): product is NonNullable<typeof discountedProduct> =>
+				Boolean(product),
+		);
+
+		expect(promotionalProducts.length).toBeGreaterThan(0);
+
+		for (const product of promotionalProducts) {
+			const pricing = getProductPricing(
+				product.price,
+				product.discountType,
+				product.discountValue,
+			);
+
+			if (
+				!pricing.hasDiscount ||
+				pricing.discount === null ||
+				pricing.finalPrice === null ||
+				pricing.originalPrice === null
+			) {
+				throw new Error(`Expected a complete discount for ${product.slug}.`);
+			}
+
+			await gotoHydrated(page, "/products");
+
+			const card = page.locator("article", { hasText: product.name });
+
+			await expect(card).toContainText(
+				normalize(formatBRLString(pricing.finalPrice)),
+			);
+			await expect(card.locator("del")).toContainText(
+				normalize(formatBRLString(pricing.originalPrice)),
+			);
+			await expect(card.getByText(pricing.discount.label)).toBeVisible();
+
+			await gotoHydrated(page, `/products/${product.slug}`);
+
+			await expect(page.locator("del")).toContainText(
+				normalize(formatBRLString(pricing.originalPrice)),
+			);
+			await expect(page.getByText(pricing.discount.label)).toBeVisible();
+			await expect(
+				page.getByText(normalize(formatBRLString(pricing.finalPrice))),
+			).toBeVisible();
+		}
+	});
+
+	test("products without promotions keep the regular price only", async ({
+		page,
+	}) => {
+		await gotoHydrated(page, `/products/${catalogProduct.slug}`);
+
+		await expect(page.locator("del")).toHaveCount(0);
+		await expect(page.getByText(/de desconto/)).toHaveCount(0);
 	});
 });

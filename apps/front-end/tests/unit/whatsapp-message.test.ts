@@ -3,7 +3,7 @@ import {
 	createOrderMessage,
 	normalizeQuantity,
 } from "../../src/components/services/whatsapp";
-import { formatBRL } from "../../src/components/utils/currency";
+import { formatBRLString } from "../../src/components/utils/currency";
 import { makeProduct } from "../fixtures/products";
 
 const product = makeProduct({
@@ -45,8 +45,52 @@ describe("createOrderMessage", () => {
 		const message = buildMessage({ quantity: 3 });
 
 		expect(message).toContain("   Quantidade: 3");
-		expect(message).toContain(`   Valor unitário: ${formatBRL(36)}`);
-		expect(message).toContain(`   Subtotal: ${formatBRL(108)}`);
+		expect(message).toContain(`   Valor unitário: ${formatBRLString(36)}`);
+		expect(message).toContain(`   Subtotal: ${formatBRLString(108)}`);
+	});
+
+	it("uses the discounted unit price and subtotal and shows the discount", () => {
+		const discountedProduct = makeProduct({
+			name: "Brigadeiros promocionais",
+			price: 40,
+			discountType: "percentage",
+			discountValue: 20,
+		});
+
+		const message = buildMessage({
+			product: discountedProduct,
+			quantity: 2,
+		});
+
+		expect(message).toContain(`   Valor unitário: ${formatBRLString(32)}`);
+		expect(message).toContain(
+			`   Desconto: 20% de desconto (preço original ${formatBRLString(40)})`,
+		);
+		expect(message).toContain(`   Subtotal: ${formatBRLString(64)}`);
+	});
+
+	it("shows a fixed-value discount and keeps the regular price for reference", () => {
+		const discountedProduct = makeProduct({
+			name: "Caixa Afeto promocional",
+			price: 60,
+			discountType: "value",
+			discountValue: 15,
+		});
+
+		const message = buildMessage({
+			product: discountedProduct,
+			quantity: 1,
+		});
+
+		expect(message).toContain(`   Valor unitário: ${formatBRLString(45)}`);
+		expect(message).toContain(
+			`   Desconto: ${formatBRLString(15)} de desconto (preço original ${formatBRLString(60)})`,
+		);
+		expect(message).toContain(`   Subtotal: ${formatBRLString(45)}`);
+	});
+
+	it("does not mention a discount when the product has none", () => {
+		expect(buildMessage()).not.toContain("Desconto:");
 	});
 
 	it("trims notes but preserves internal line breaks", () => {

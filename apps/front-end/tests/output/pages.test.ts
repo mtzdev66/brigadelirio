@@ -2,7 +2,8 @@ import { access, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parse } from "node-html-parser";
 import { beforeAll, describe, expect, it } from "vitest";
-import { formatBRL } from "../../src/components/utils/currency";
+import { formatBRLString } from "../../src/components/utils/currency";
+import { getProductPricing } from "../../src/components/utils/discount";
 import { productFixtures } from "../fixtures/products";
 
 const dist = resolve("dist");
@@ -20,13 +21,26 @@ const normalize = (value: string | undefined): string =>
 const getMeta = (root: ReturnType<typeof parse>, selector: string) =>
 	normalize(root.querySelector(selector)?.getAttribute("content") ?? undefined);
 
+const availableProducts = productFixtures.filter(
+	(product) => product.availableForInquiry,
+);
+const unavailableProducts = productFixtures.filter(
+	(product) => !product.availableForInquiry,
+);
+
+if (availableProducts.length === 0 || unavailableProducts.length === 0) {
+	throw new Error(
+		"The fixture catalog must include both available and unavailable products.",
+	);
+}
+
 const pagePaths = [
 	"index.html",
 	"products/index.html",
-	...productFixtures.flatMap((product) => [
-		`products/${product.slug}/index.html`,
-		`products/${product.slug}/order/index.html`,
-	]),
+	...productFixtures.map((product) => `products/${product.slug}/index.html`),
+	...availableProducts.map(
+		(product) => `products/${product.slug}/order/index.html`,
+	),
 ];
 
 const canonicalFor = (path: string) =>
@@ -116,34 +130,194 @@ describe("generated pages", () => {
 		const text = normalize(root.text);
 
 		for (const product of productFixtures) {
-			expect(text, product.name).toContain(normalize(formatBRL(product.price)));
+			expect(text, product.name).toContain(
+				normalize(formatBRLString(product.price)),
+			);
 		}
 	});
 
-	it("renders every product detail and order page", async () => {
+	it("shows original, discounted, and discount label on promotional products", async () => {
+		const catalog = await readPage("products/index.html");
+		const cards = catalog.querySelectorAll("article");
+		const discountedProducts = productFixtures.filter(
+			(product) =>
+				getProductPricing(
+					product.price,
+					product.discountType,
+					product.discountValue,
+				).hasDiscount,
+		);
+
+		expect(discountedProducts.length).toBeGreaterThan(0);
+
+		for (const product of discountedProducts) {
+			const pricing = getProductPricing(
+				product.price,
+				product.discountType,
+				product.discountValue,
+			);
+
+			if (
+				pricing.finalPrice === null ||
+				pricing.originalPrice === null ||
+				pricing.discount === null
+			) {
+				throw new Error(`Expected a complete discount for ${product.slug}.`);
+			}
+
+			const card = cards.find(
+				(article) =>
+					normalize(article.querySelector("h3")?.text) === product.name,
+			);
+			expect(card, product.slug).toBeDefined();
+
+			const cardText = normalize(card?.text);
+
+			expect(cardText, product.slug).toContain(
+				normalize(formatBRLString(pricing.finalPrice)),
+			);
+			expect(cardText, product.slug).toContain(
+				normalize(formatBRLString(pricing.originalPrice)),
+			);
+			expect(cardText, product.slug).toContain(normalize(pricing.discount.label));
+			expect(card?.querySelector("del"), product.slug).not.toBeNull();
+
+			const detail = await readPage(`products/${product.slug}/index.html`);
+			const detailText = normalize(detail.text);
+
+			expect(detailText, product.slug).toContain(
+				normalize(formatBRLString(pricing.finalPrice)),
+			);
+			expect(detailText, product.slug).toContain("A partir de");
+			expect(detailText, product.slug).toContain(
+				normalize(formatBRLString(pricing.originalPrice)),
+			);
+			expect(detailText, product.slug).toContain(normalize(pricing.discount.label));
+			expect(detail.querySelector("del"), product.slug).not.toBeNull();
+
+			if (!product.availableForInquiry) {
+				continue;
+			}
+
+			const order = await readPage(`products/${product.slug}/order/index.html`);
+			const orderText = normalize(order.text);
+
+			expect(orderText, product.slug).toContain(
+				normalize(formatBRLString(pricing.finalPrice)),
+			);
+			expect(orderText, product.slug).toContain("por unidade!");
+			expect(orderText, product.slug).toContain(normalize(pricing.discount.label));
+			expect(order.querySelector("del"), product.slug).not.toBeNull();
+		}
+	});
+
+	it("keeps regular pricing only for products without a promotion", async () => {
+		const catalog = await readPage("products/index.html");
+		const cards = catalog.querySelectorAll("article");
+
+		for (const product of productFixtures) {
+			const pricing = getProductPricing(
+				product.price,
+				product.discountType,
+				product.discountValue,
+			);
+
+			if (pricing.hasDiscount) {
+				continue;
+			}
+
+			const card = cards.find(
+				(article) =>
+					normalize(article.querySelector("h3")?.text) === product.name,
+			);
+
+			expect(card, product.slug).toBeDefined();
+			expect(card?.querySelector("del"), product.slug).toBeNull();
+			expect(normalize(card?.text), product.slug).not.toContain(
+				"de desconto",
+			);
+		}
+	});
+
+	it("renders every product detail page and every available order page", async () => {
 		for (const product of productFixtures) {
 			const detail = await readPage(`products/${product.slug}/index.html`);
-			const order = await readPage(`products/${product.slug}/order/index.html`);
+			const pricing = getProductPricing(
+				product.price,
+				product.discountType,
+				product.discountValue,
+			);
+			const finalPrice = pricing.finalPrice ?? product.price;
 
 			expect(normalize(detail.querySelector("h1")?.text)).toBe(product.name);
+			const detailText = normalize(detail.text);
+			expect(detailText).toContain(normalize(formatBRLString(finalPrice)));
+			expect(detailText).toContain("A partir de");
+
+			const detailLinks = detail
+				.querySelectorAll("a")
+				.map((link) => link.getAttribute("href"))
+				.filter(Boolean);
+
+			if (!product.availableForInquiry) {
+				expect(detailLinks, product.slug).not.toContain(
+					`/products/${product.slug}/order`,
+				);
+				continue;
+			}
+
+			expect(detailLinks, product.slug).toContain(
+				`/products/${product.slug}/order`,
+			);
+
+			const order = await readPage(`products/${product.slug}/order/index.html`);
+
 			expect(normalize(order.querySelector("h1")?.text)).toBe(product.name);
 			expect(
 				order.querySelectorAll('input[type="checkbox"]'),
 				product.slug,
 			).toHaveLength(product.flavors.length);
-
-			expect(normalize(detail.text)).toContain(
-				`A partir de ${normalize(formatBRL(product.price))}`,
-			);
 			expect(normalize(order.text)).toContain(
-				`${normalize(formatBRL(product.price))} por unidade!`,
+				normalize(formatBRLString(finalPrice)),
 			);
-			expect(
-				detail
-					.querySelectorAll("a")
-					.map((link) => link.getAttribute("href"))
-					.filter(Boolean),
-			).toContain(`/products/${product.slug}/order`);
+			expect(normalize(order.text)).toContain("por unidade!");
+		}
+	});
+
+	it("shows each product's availability status on the catalog", async () => {
+		const root = await readPage("products/index.html");
+		const cards = root.querySelectorAll("article");
+
+		for (const product of productFixtures) {
+			const card = cards.find(
+				(article) =>
+					normalize(article.querySelector("h3")?.text) === product.name,
+			);
+
+			expect(card, product.slug).toBeDefined();
+			expect(normalize(card?.text), product.slug).toContain(
+				product.availableForInquiry ? "Disponível" : "Indisponível",
+			);
+		}
+	});
+
+	it("shows the availability status on every product detail page", async () => {
+		for (const product of productFixtures) {
+			const detail = await readPage(`products/${product.slug}/index.html`);
+
+			expect(normalize(detail.text), product.slug).toContain(
+				product.availableForInquiry ? "Disponível" : "Indisponível",
+			);
+		}
+	});
+
+	it("explains that unavailable products cannot be ordered yet", async () => {
+		for (const product of unavailableProducts) {
+			const detail = await readPage(`products/${product.slug}/index.html`);
+
+			expect(normalize(detail.text), product.slug).toContain(
+				"Este produto está indisponível no momento.",
+			);
 		}
 	});
 

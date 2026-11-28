@@ -22,6 +22,7 @@ describe("parseProductDocuments", () => {
 					id: "without-defaults",
 					flavors: undefined,
 					isFeatured: undefined,
+					availableForInquiry: undefined,
 					badge: undefined,
 				}),
 			],
@@ -33,6 +34,7 @@ describe("parseProductDocuments", () => {
 			slug: "brigadeiros-classicos",
 			flavors: [],
 			isFeatured: false,
+			availableForInquiry: true,
 		});
 		expect(product?.badge).toBeUndefined();
 	});
@@ -66,6 +68,54 @@ describe("parseProductDocuments", () => {
 		);
 
 		expect(products.map((product) => product.slug)).toEqual(["b", "a"]);
+	});
+
+	it("keeps documents whose GROQ order is null last", () => {
+		const products = parseProductDocuments(
+			[
+				fixtureDocument({ id: "unset", slug: "unset", order: null }),
+				fixtureDocument({ id: "third", slug: "third", order: 3 }),
+				fixtureDocument({ id: "first", slug: "first", order: 1 }),
+			],
+			"test",
+		);
+
+		expect(products.map((product) => product.slug)).toEqual([
+			"first",
+			"third",
+			"unset",
+		]);
+	});
+
+	it("accepts a legacy GROQ document with null optional fields", () => {
+		const [product] = parseProductDocuments(
+			[
+				fixtureDocument({
+					id: "legacy",
+					slug: "legacy",
+					flavors: null,
+					badge: null,
+					isFeatured: null,
+					availableForInquiry: null,
+					discountType: null,
+					discountValue: null,
+					order: null,
+				}),
+			],
+			"test",
+		);
+
+		expect(product).toMatchObject({
+			id: "legacy",
+			slug: "legacy",
+			flavors: [],
+			isFeatured: false,
+			availableForInquiry: true,
+		});
+		expect(product?.badge).toBeUndefined();
+		expect(product?.discountType).toBeUndefined();
+		expect(product?.discountValue).toBeUndefined();
+		expect(product?.order).toBeUndefined();
 	});
 
 	it("accepts an empty dataset", () => {
@@ -113,6 +163,9 @@ describe("loadProductDocuments", () => {
 		expect(PRODUCTS_QUERY).toContain('*[_type == "product"]');
 		expect(PRODUCTS_QUERY).toContain("order(order asc)");
 		expect(PRODUCTS_QUERY).toContain('"id": slug.current');
+		expect(PRODUCTS_QUERY).toContain("availableForInquiry");
+		expect(PRODUCTS_QUERY).toContain("discountType");
+		expect(PRODUCTS_QUERY).toContain("discountValue");
 		expect(documents.map((document) => document.slug)).toEqual(
 			productFixtures.map((product) => product.slug),
 		);

@@ -72,12 +72,23 @@ describe("generated site files", () => {
 			expect.arrayContaining([
 				`${siteOrigin}/`,
 				`${siteOrigin}/products/`,
-				...productFixtures.flatMap((product) => [
-					`${siteOrigin}/products/${product.slug}/`,
-					`${siteOrigin}/products/${product.slug}/order/`,
-				]),
+				...productFixtures.map(
+					(product) => `${siteOrigin}/products/${product.slug}/`,
+				),
+				...productFixtures
+					.filter((product) => product.availableForInquiry)
+					.map((product) => `${siteOrigin}/products/${product.slug}/order/`),
 			]),
 		);
+
+		for (const product of productFixtures.filter(
+			(item) => !item.availableForInquiry,
+		)) {
+			expect(urls, product.slug).not.toContain(
+				`${siteOrigin}/products/${product.slug}/order/`,
+			);
+		}
+
 		expect(urls.some((url) => url.includes("/admin"))).toBe(false);
 		expect(urls.some((url) => url.includes("/home"))).toBe(false);
 	});

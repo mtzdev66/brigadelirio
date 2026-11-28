@@ -27,6 +27,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mobile-first responsive design
 - Static discoverability files: generated sitemap via `@astrojs/sitemap`, plus manual
   `robots.txt`, `llms.txt`, `ai.txt`, and `.well-known/security.txt`
+- Discount and pricing system: added `discountType` and `discountValue` fields to the product schema (`schemas/product.schema.ts`), Zod boundary validation (`content/product-schema.ts`), and centralized `getProductPricing` utility (`utils/discount.ts`).
+- `PriceDisplay` component (`components/PriceDisplay.tsx`) for rendering original price, discount label, and final price across catalog, detail, and order pages.
+- `FormattedPrice` component (`components/order/FormattedPrice.tsx`) updated to use shared formatting logic.
+- WhatsApp message generation updated to include discount details and calculated subtotals (`services/whatsapp.ts`).
+- New test coverage for pricing logic, discount validation, and promotional product rendering (unit, output, and e2e).
+- Added `availability.ts` utility with badge class names and availability labels.
+- `ProductSchema` component (`components/ProductSchema.tsx`) to inline-schema validation.
+
+### Changed
+
+- Updated product card (`components/ProductCard.tsx`) to use `PriceDisplay` for consistent price rendering.
+- Updated product detail page (`pages/products/[slug]/index.astro`) to use `PriceDisplay`.
+- Updated order page (`components/order/OrderPage.tsx`) to use centralized pricing for subtotal and final price calculations.
+- Updated loader (`content/products-loader.ts`) to normalize nullish values and enforce unique slugs.
+- Schema now strips `discountType` and `discountValue` as undefined when absent, applying defaults.
+
+### Fixed
+
+- Graceful degradation: invalid discount data defaults to no discount, preventing broken pages or build failures.
+- Proper NBSP handling in normalize helpers across output and e2e tests.
+- Correct order-page assertions for discount label containment.
 
 ### Changed
 

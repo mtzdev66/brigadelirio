@@ -65,5 +65,5 @@ contains the essentials; read this file before implementing code.
 - Provide sensible empty and error states; never expose raw API errors or secrets.
 - Keep WhatsApp message construction in a single tested utility. Always
   `encodeURIComponent` user-controlled values (names, notes, accents, line breaks).
-- Displayed prices are indicative BRL values, not binding quotes. The generated message
-  must ask the business to confirm availability and final price.
+- Displayed prices and discounts are indicative BRL values, not binding quotes. The generated message must ask the business to confirm availability and final price.
+- Discounts and prices must be computed by the shared `getProductPricing` utility; do not duplicate logic across components or pages.

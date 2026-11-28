@@ -18,6 +18,9 @@ export const PRODUCTS_QUERY = `
     flavors,
     badge,
     isFeatured,
+    availableForInquiry,
+    discountType,
+    discountValue,
     order
   }
 `;

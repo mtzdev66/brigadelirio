@@ -37,10 +37,17 @@ Contributor and AI-agent conventions live in [AGENTS.md](AGENTS.md).
 
 ## Status
 
-The repository is in the planning/foundation phase. The application workspaces are not
-implemented yet; the documentation defines the intended architecture and scope.
+The project is currently in active development, focusing on Phase 1 (Catalog and CMS) and Phase 2 (WhatsApp Order Inquiry).
 
-Planned layout:
+Key milestones achieved:
+- Monorepo structure established with pnpm Workspaces.
+- Core documentation and architecture defined.
+- Sanity CMS integrated for content management.
+- Product catalog and detail pages built.
+- WhatsApp order inquiry flow implemented with pre-filled messages.
+- Centralized product pricing and discount logic adopted (ADR-0007).
+
+Project layout:
 
 ```text
 .
@@ -62,11 +69,11 @@ Planned layout:
 
 ## Getting started
 
-Once the front-end workspace exists:
+To get started with the front-end:
 
 ```bash
 pnpm install
-pnpm dev
+pnpm --filter front-end dev
 ```
 
 Build and quality checks will be orchestrated from the repository root. See the roadmap

@@ -193,6 +193,8 @@ Legend: **U** unit, **C** component, **P** content pipeline/contract, **O** stat
 | Catalog renders all products; empty state with no products                             |     |     |     | ●   | ●   |     |     | P1            |
 | Featured section matches its documented rule                                           |     |     |     | ●   | ●   |     |     | P1            |
 | Product detail optional badge, flavors, CTA target                                     |     |     |     | ●   | ●   |     |     | P1            |
+| Availability defaults to true, persists the toggle, and renders the status badge       | ●   | ●   | ●   | ●   | ●   | ●   |     | P1            |
+| Unavailable products keep their detail page but expose no order CTA or order page      |     |     |     | ●   | ●   |     |     | P1            |
 | Price display consistent across card, detail, and order page                           |     | ●   |     | ●   | ●   |     |     | P1            |
 | Header mobile toggle, `aria-expanded`, `aria-current`, close on navigation             |     | ●   |     |     | ●   | ●   |     | P1            |
 | Keyboard-only journey and visible focus                                                |     |     |     |     | ●   | ●   |     | P1            |
@@ -208,8 +210,9 @@ Legend: **U** unit, **C** component, **P** content pipeline/contract, **O** stat
 | Sanity live contract and image reachability                                            |     |     | ●   |     |     |     |     | P3 (nightly)  |
 | Visual regression on home, product, and order pages                                    |     |     |     |     | ●   |     |     | P3 (optional) |
 
-"Availability" and "category" are documented but not implemented. Do not add tests for
-them until the product decision is recorded (see section 12).
+"Category" is documented but not implemented. Do not add tests for it until the product
+decision is recorded (see section 12). "Availability" is implemented through the
+`availableForInquiry` editorial flag; see the coverage row below and section 12.
 
 ## 7. Tooling
 
@@ -438,8 +441,10 @@ written. Record the answer in the relevant document.
    Sanity schema requires a positive number and the UI contains unreachable
    "Sob consulta" branches. Should the price be optional, or should those branches be
    removed?
-2. **Availability.** `availableForInquiry` is documented as required but exists nowhere
-   in the schema, query, or UI. Should products be conditionally orderable?
+2. **Availability.** Resolved: `availableForInquiry` is a required editorial boolean
+   with a default of `true` for new and legacy documents. The loader projects it, the
+   catalog and detail pages show an availability badge, and unavailable products keep
+   their detail page but expose no order CTA or generated order page.
 3. **Featured products.** Should `#featured` honor `isFeatured`, or is "first three by
    manual order" the intended behavior?
 4. **Quantity limit.** What is the maximum quantity per item, and how should exceeding
@@ -465,3 +470,18 @@ written. Record the answer in the relevant document.
   phase rather than rewriting history.
 - Review coverage reports quarterly as a risk map. Remove tests that only assert
   framework behavior, and add tests where defects escape.
+
+## 13. Coverage Matrix Additions for Discounts and Pricing
+
+Recent changes added a centralized discount and pricing system, covered by tests
+in the existing layers:
+
+| Feature / behavior                                        | U   | C   | P   | O   | E   | A   | S   | Priority |
+| -------------------------------------------------------- | ---- | --- | --- | --- | --- | --- | --- | -------- |
+| `getProductPricing`: percentage and fixed discounts    | ●   |     |     |     |     |     |     | P0       |
+| `getProductPricing`: invalid/missing discounts          | ●   |     |     |     |     |     |     | P0       |
+| UI: original price, discount label, final price         | ●   | ●   |     |     |     |     |     | P0       |
+| UI: no discount, price only                              | ●   | ●   |     |     |     |     |     | P0       |
+| WhatsApp: discount details and subtotal calculation     | ●   |     |     |     |     |     |     | P0       |
+
+## 14. Maintenance

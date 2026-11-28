@@ -49,9 +49,10 @@ Responsible for:
 - Rendering the home page and product catalog.
 - Rendering product detail pages when included in the agreed user experience.
 - Displaying published product content obtained from Sanity.
-- Generating WhatsApp URLs with pre-filled order inquiry messages.
+- Generating WhatsApp URLs with pre-filled order inquiry messages, including calculated sub-totals and discount labels.
 - Providing responsive layouts, accessibility, metadata, and image presentation.
 - Building static output compatible with the configured Cloudflare Pages base path.
+- Gracefully handling "Price on Inquiry" (Sob Consulta) scenarios where pricing is not published.
 
 Not responsible for:
 - Persisting customer orders.
@@ -79,17 +80,6 @@ Responsible for:
 - Running formatting/linting, type checking, workspace tests, and production builds.
 - Deploying static output to Cloudflare Pages after the required checks succeed.
 
-### 4.4 WhatsApp
-
-Responsible for:
-- Carrying the customer-initiated order inquiry.
-- Providing the conversation in which the business confirms availability, final
-  price, delivery or pickup, and Pix instructions.
-
-The website only creates a link with a pre-filled message. The customer must explicitly
-send the message. The application does not receive delivery receipts, message status,
-or payment status from WhatsApp.
-
 ## 5. Data Flow
 
 ### 5.1 Product publishing
@@ -105,11 +95,15 @@ or payment status from WhatsApp.
 
 1. A customer browses the catalog.
 2. The customer selects a product and quantity; optional notes may be entered.
-3. The front-end builds a message from the currently displayed product data.
+3. The front-end builds a message from the currently displayed product data. This includes:
+   - Product name and selected flavors.
+   - Quantity.
+   - Unit price (or "Sob consulta" if not published).
+   - Discount details (if applicable), including the amount saved and the original price.
+   - An estimated subtotal.
 4. The browser opens a `wa.me` URL with the message URL-encoded.
 5. The customer reviews and sends the message in WhatsApp.
-6. The business manually confirms availability, final price, fulfilment details,
-   and Pix payment instructions.
+6. The business manually confirms availability, final price, fulfilment details, and Pix payment instructions.
 
 The website does not persist the inquiry. Refreshing or leaving the page may discard
 the current selection unless temporary client-side state is deliberately implemented.
@@ -153,7 +147,7 @@ request-time server logic.
 │   ├── ARCHITECTURE.md
 │   ├── DOMAIN-MODEL.md
 │   ├── CONVENTIONS.md
-│   ├── QUALITY.md
+│   ├── QUALITY.MD
 │   └── decisions/
 ├── package.json
 ├── pnpm-workspace.yaml

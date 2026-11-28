@@ -2,7 +2,7 @@ import type { ProductData } from "../../src/content/product-schema";
 import type { Product } from "../../types";
 import fixtureDocuments from "./products.fixture.json";
 
-export const productFixtures = fixtureDocuments as ProductData[];
+export const productFixtures = fixtureDocuments as unknown as ProductData[];
 
 export const makeProduct = (overrides: Partial<ProductData> = {}): Product => {
 	const firstProduct = productFixtures[0];

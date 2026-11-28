@@ -1,5 +1,6 @@
 import type { Product } from "../../../types";
-import { formatBRL } from "../utils/currency";
+import { formatBRLString } from "../utils/currency";
+import { getProductPricing } from "../utils/discount";
 
 interface OrderMessageParams {
 	product: Product;
@@ -31,7 +32,8 @@ export const createOrderMessage = ({
 	notes,
 }: OrderMessageParams) => {
 	const normalizedQuantity = normalizeQuantity(quantity);
-	const { name, price } = product.data;
+	const { name, price, discountType, discountValue } = product.data;
+	const pricing = getProductPricing(price, discountType, discountValue);
 	const trimmedNotes = notes.trim();
 
 	return [
@@ -41,8 +43,15 @@ export const createOrderMessage = ({
 		`*${name}*`,
 		`   Sabores: ${flavors.join(", ")}`,
 		`   Quantidade: ${normalizedQuantity}`,
-		`   Valor unitário: ${price === null ? "Sob consulta" : formatBRL(price)}`,
-		`   Subtotal: ${price === null ? "A confirmar" : formatBRL(price * normalizedQuantity)}`,
+		`   Valor unitário: ${pricing.finalPrice === null ? "Sob consulta" : formatBRLString(pricing.finalPrice)}`,
+		...(pricing.hasDiscount &&
+		pricing.discount !== null &&
+		pricing.originalPrice !== null
+			? [
+					`   Desconto: ${pricing.discount.label} (preço original ${formatBRLString(pricing.originalPrice)})`,
+				]
+			: []),
+		`   Subtotal: ${pricing.finalPrice === null ? "A confirmar" : formatBRLString(pricing.finalPrice * normalizedQuantity)}`,
 		...(trimmedNotes ? [`   Observações: ${trimmedNotes}`] : []),
 		"",
 		"Entendo que este envio não confirma o pedido nem realiza pagamento. Aguardo a confirmação de disponibilidade, valor final, entrega e forma de pagamento.",

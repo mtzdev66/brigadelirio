@@ -21,6 +21,12 @@ export const catalogProduct = products[0];
 export const productWithoutFlavors = products.find(
 	(product) => product.flavors.length === 0,
 );
+export const discountedProduct = products.find(
+	(product) => product.discountType === "percentage",
+);
+export const fixedDiscountProduct = products.find(
+	(product) => product.discountType === "value",
+);
 
 if (!catalogProduct) {
 	throw new Error("The e2e fixture catalog must not be empty.");

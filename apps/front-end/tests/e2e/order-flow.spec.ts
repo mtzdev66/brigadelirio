@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { formatBRL } from "../../src/components/utils/currency";
+import { formatBRLString } from "../../src/components/utils/currency";
 import { catalogProduct, productWithoutFlavors } from "./fixtures";
 import {
 	expectNoCustomerStorage,
@@ -52,7 +52,7 @@ test.describe("Order inquiry flow", () => {
 		).toBeEnabled();
 
 		await expect(
-			page.getByText(normalize(formatBRL(catalogProduct.price * 2)), {
+			page.getByText(normalize(formatBRLString(catalogProduct.price * 2)), {
 				exact: true,
 			}),
 		).toBeVisible();
@@ -101,8 +101,8 @@ test.describe("Order inquiry flow", () => {
 				`*${catalogProduct.name}*`,
 				"   Sabores: Beijinho, Cajuzinho",
 				"   Quantidade: 2",
-				`   Valor unitário: ${formatBRL(catalogProduct.price)}`,
-				`   Subtotal: ${formatBRL(catalogProduct.price * 2)}`,
+				`   Valor unitário: ${formatBRLString(catalogProduct.price)}`,
+				`   Subtotal: ${formatBRLString(catalogProduct.price * 2)}`,
 				"   Observações: Sem granulado, por favor.\nEmbalar para presente.",
 				"",
 				"Entendo que este envio não confirma o pedido nem realiza pagamento. Aguardo a confirmação de disponibilidade, valor final, entrega e forma de pagamento.",

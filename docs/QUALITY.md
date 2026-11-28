@@ -7,7 +7,7 @@ Testing, security, and change-hygiene expectations for the Brigadelirios project
 
 - Each workspace owns its tests and validation scripts; root scripts orchestrate them.
 - Cover at least: product rendering, Sanity data handling, WhatsApp URL/message
-  generation, quantity validation, and price formatting.
+  generation, quantity validation, price and discount calculation, and price formatting.
 - Tests must not require production credentials or send real WhatsApp messages.
 - Use fixtures for Sanity responses rather than hitting the live API in unit tests.
 - Before considering work complete, run the relevant format, lint, type-check, test, and

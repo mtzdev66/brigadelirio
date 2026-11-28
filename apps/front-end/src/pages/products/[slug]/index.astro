@@ -1,8 +1,13 @@
 ---
 import { getCollection } from "astro:content";
-import { type GetStaticPaths, type InferGetStaticPropsType } from "astro";
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import PriceDisplay from "../../../components/PriceDisplay.tsx";
+import ProductSchema from "../../../components/ProductSchema";
 import ArrowIcon from "../../../components/utils/ArrowIcon";
-import { formatBRL } from "../../../components/utils/currency";
+import {
+  availabilityBadgeClassName,
+  availabilityLabel,
+} from "../../../components/utils/availability";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { withBase } from "../../../utils/paths";
 
@@ -25,62 +30,86 @@ const { product } = Astro.props;
   description={product.data.shortDescription}
   image={product.data.image}
 >
-      <div class="min-h-screen bg-cream-50 px-5 pb-24 pt-28 sm:px-8 sm:pt-32">
-      <div class="mx-auto max-w-7xl">
-        <a
-          href={withBase("/products")}
-          class="mb-8 inline-flex items-center gap-2 text-sm font-bold text-cocoa-700 hover:text-blush-600"
-        >
-          <ArrowIcon direction="left" /> Todos os produtos
-        </a>
+  <ProductSchema product={product.data} />
+  <div class="min-h-screen bg-cream-50 px-5 pb-24 pt-28 sm:px-8 sm:pt-32">
+    <div class="mx-auto max-w-7xl">
+      <a
+        href={withBase("/products")}
+        class="mb-8 inline-flex items-center gap-2 text-sm font-bold text-cocoa-700 hover:text-blush-600"
+      >
+        <ArrowIcon direction="left" /> Todos os produtos
+      </a>
+      <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div class="overflow-hidden rounded-[2.5rem] bg-blush-100">
+          <img
+            src={product.data.image}
+            alt={product.data.imageAlt}
+            class="aspect-4/3 h-full w-full object-cover lg:aspect-5/6"
+          />
+        </div>
         <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          <div class="overflow-hidden rounded-[2.5rem] bg-blush-100">
-            <img
-              src={product.data.image}
-              alt={product.data.imageAlt}
-              class="aspect-4/3 h-full w-full object-cover lg:aspect-5/6"
-            />
-          </div>
-          <div>
+          <div class="flex flex-wrap items-center gap-3">
             {product.data.badge && (
               <span class="rounded-full bg-blush-100 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-blush-600">
                 {product.data.badge}
               </span>
             )}
-            <h1 class="mt-5 font-display text-4xl font-bold text-cocoa-900 sm:text-6xl">
-              {product.data.name}
-            </h1>
-            <p class="mt-5 text-xl font-semibold text-blush-600">
-              A partir de {formatBRL(product.data.price)}
-            </p>
-            <p class="mt-6 max-w-xl leading-relaxed text-cocoa-700 sm:text-lg">
-              {product.data.description}
-            </p>
-            <div class="mt-8 border-y border-blush-200 py-7">
-              <h2 class="text-sm font-semibold uppercase tracking-wider text-cocoa-900">
-                Sabores disponíveis
-              </h2>
-              <div class="mt-4 flex flex-wrap gap-2">
-                {product.data.flavors.map((flavor) => (
-                  <span
-                    class="rounded-full border border-blush-200 bg-white px-4 py-2 text-sm font-semibold text-cocoa-700"
-                  >
-                    {flavor}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <a
-            href={withBase(`/products/${product.data.slug}/order`)}
-              class="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-cocoa-900 px-8 py-4 font-semibold text-white shadow-lg transition hover:bg-cocoa-800 sm:w-auto"
+            <span
+              class={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider ${availabilityBadgeClassName(
+                product.data.availableForInquiry,
+              )}`}
             >
-              Personalizar pedido <ArrowIcon />
-            </a>
-            <p class="mt-4 text-sm text-cocoa-700">
-              Você poderá escolher mais de um sabor e incluir observações.
-            </p>
+              {availabilityLabel(product.data.availableForInquiry)}
+            </span>
           </div>
+          <h1 class="mt-5 font-display text-4xl font-bold text-cocoa-900 sm:text-6xl">
+            {product.data.name}
+          </h1>
+          <p class="mt-5 text-xl font-semibold text-blush-600">
+            A partir de{" "}
+            <PriceDisplay
+              price={product.data.price}
+              discountType={product.data.discountType}
+              discountValue={product.data.discountValue}
+            />
+          </p>
+          <p class="mt-6 max-w-xl leading-relaxed text-cocoa-700 sm:text-lg">
+            {product.data.description}
+          </p>
+          <div class="mt-8 border-y border-blush-200 py-7">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-cocoa-900">
+              Sabores disponíveis
+            </h2>
+            <div class="mt-4 flex flex-wrap gap-2">
+              {product.data.flavors.map((flavor) => (
+                <span
+                  class="rounded-full border border-blush-200 bg-white px-4 py-2 text-sm font-semibold text-cocoa-700"
+                >
+                  {flavor}
+                </span>
+              ))}
+            </div>
+          </div>
+          {product.data.availableForInquiry ? (
+            <>
+              <a
+                href={withBase(`/products/${product.data.slug}/order`)}
+                class="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-cocoa-900 px-8 py-4 font-semibold text-white shadow-lg transition hover:bg-cocoa-800 sm:w-auto"
+              >
+                Personalizar pedido <ArrowIcon />
+              </a>
+              <p class="mt-4 text-sm text-cocoa-700">
+                Você poderá escolher mais de um sabor e incluir observações.
+              </p>
+            </>
+          ) : (
+            <p class="mt-8 rounded-2xl border border-blush-200 bg-white px-5 py-4 text-sm font-semibold text-cocoa-800">
+              Este produto está indisponível no momento. Fale com a gente pelo
+              WhatsApp para saber quando ele volta.
+            </p>
+          )}
         </div>
       </div>
     </div>
+  </div>
 </BaseLayout>

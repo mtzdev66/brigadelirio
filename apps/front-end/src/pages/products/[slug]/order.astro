@@ -6,10 +6,12 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 
 export const getStaticPaths = (async () => {
   const products = await getCollection("products");
-  return products.map((product) => ({
-    params: { slug: product.data.slug },
-    props: { product },
-  }));
+  return products
+    .filter((product) => product.data.availableForInquiry)
+    .map((product) => ({
+      params: { slug: product.data.slug },
+      props: { product },
+    }));
 }) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;

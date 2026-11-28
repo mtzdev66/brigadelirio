@@ -50,9 +50,9 @@ Needs to:
 The MVP includes:
 - A responsive home page introducing the business.
 - A product catalog populated from Sanity.
-- Product information such as name, slug, description, photos, category, displayed price, and availability.
+- Product information such as name, slug, description, photos, category, displayed price, optional promotional discount, and availability.
 - Product detail pages, if they improve product discovery without adding disproportionate complexity.
-- A WhatsApp order inquiry flow that pre-fills a message with selected products, quantities, and relevant notes.
+- A WhatsApp order inquiry flow that pre-fills a message with selected products, quantities, applied discounts, and relevant notes.
 - Clear messaging that availability, final totals, delivery or pickup, and payment are confirmed by the business over WhatsApp.
 - A Sanity Studio content-management experience for the business owner.
 - Static deployment to Cloudflare Pages.
@@ -85,7 +85,7 @@ These items may be reconsidered based on actual business needs and usage.
 - The customer must explicitly send the pre-filled WhatsApp message; opening WhatsApp does not submit an order automatically.
 - The business owner confirms availability, final price, delivery or pickup details, and Pix instructions manually.
 - Pix payment is confirmed by the business owner through their payment account; screenshots or customer claims alone are not treated as authoritative proof of receipt.
-- Prices and availability displayed on a static site can become stale. The order flow must ask the business to confirm them.
+- Prices, discounts, and availability displayed on a static site can become stale. The order flow must ask the business to confirm them.
 - The project uses pnpm Workspaces with one root `pnpm-lock.yaml`.
 - Each workspace owns its relevant tests and validation scripts. Root scripts orchestrate those workspace scripts.
 - TypeScript and Node.js are the default language/runtime choices for tooling and any future back-end, but a back-end is not part of the MVP.

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import OrderPage from "../../src/components/order/OrderPage";
-import { formatBRL } from "../../src/components/utils/currency";
+import { formatBRLString } from "../../src/components/utils/currency";
 import { makeProduct } from "../fixtures/products";
 
 const FLAVORS = ["Chocolate ao leite", "Beijinho", "Cajuzinho"];
@@ -41,8 +41,10 @@ describe("OrderPage", () => {
 			).toBeInTheDocument();
 		}
 
-		expect(screen.getByText(/^R\$\s36,00 por unidade!$/)).toBeInTheDocument();
-		expect(screen.getAllByText(/^R\$\s36,00$/).length).toBeGreaterThan(0);
+		expect(screen.getByText(/por unidade!/).textContent).toContain(
+			formatBRLString(36),
+		);
+		expect(document.body.textContent).toContain(formatBRLString(36));
 		expect(screen.getByLabelText("Quantidade: 1")).toBeInTheDocument();
 		expect(
 			screen.getByRole("button", { name: "Diminuir quantidade" }),
@@ -81,11 +83,73 @@ describe("OrderPage", () => {
 		await userEvent.click(increase);
 
 		expect(screen.getByLabelText("Quantidade: 3")).toBeInTheDocument();
-		expect(screen.getByText(/^R\$\s108,00$/)).toBeInTheDocument();
+		expect(document.body.textContent).toContain(formatBRLString(108));
 
 		await userEvent.click(decrease);
 		expect(screen.getByLabelText("Quantidade: 2")).toBeInTheDocument();
-		expect(screen.getByText(/^R\$\s72,00$/)).toBeInTheDocument();
+		expect(document.body.textContent).toContain(formatBRLString(72));
+	});
+
+	it("shows the original price, discounted price, and discount label for a promotion", () => {
+		const { container } = render(
+			<OrderPage
+				product={makeProduct({
+					price: 40,
+					discountType: "percentage",
+					discountValue: 20,
+				})}
+				onNavigate={vi.fn()}
+			/>,
+		);
+
+		expect(screen.getByText(/por unidade!/)).toHaveTextContent(
+			/R\$\s32,00/,
+		);
+
+		const originalPrices = container.querySelectorAll("del");
+
+		expect(originalPrices.length).toBeGreaterThan(0);
+
+		for (const originalPrice of originalPrices) {
+			expect(originalPrice).toHaveTextContent(/R\$\s40,00/);
+		}
+
+		expect(screen.getAllByText("20% de desconto").length).toBeGreaterThan(0);
+		expect(
+			screen.queryByText(/R\$\s40,00 por unidade!/),
+		).not.toBeInTheDocument();
+	});
+
+	it("uses the discounted unit price for the subtotal", async () => {
+		render(
+			<OrderPage
+				product={makeProduct({
+					price: 40,
+					discountType: "value",
+					discountValue: 10,
+				})}
+				onNavigate={vi.fn()}
+			/>,
+		);
+
+		await userEvent.click(
+			screen.getByRole("button", { name: "Aumentar quantidade" }),
+		);
+
+		expect(screen.getByLabelText("Quantidade: 2")).toBeInTheDocument();
+		expect(document.body.textContent).toContain(formatBRLString(60));
+		expect(
+			screen.getAllByText(/R\$\s10,00 de desconto/).length,
+		).toBeGreaterThan(0);
+	});
+
+	it("does not show discount elements without a promotion", () => {
+		const { container } = render(
+			<OrderPage product={product} onNavigate={vi.fn()} />,
+		);
+
+		expect(container.querySelectorAll("del")).toHaveLength(0);
+		expect(screen.queryByText(/de desconto/)).not.toBeInTheDocument();
 	});
 
 	it("only allows one flavor if quantity is 1", async () => {
@@ -225,8 +289,8 @@ describe("OrderPage", () => {
 		expect(message).toContain("*Brigadeiros clássicos*");
 		expect(message).toContain("Sabores: Chocolate ao leite, Beijinho");
 		expect(message).toContain("Quantidade: 2");
-		expect(message).toContain(`Valor unitário: ${formatBRL(36)}`);
-		expect(message).toContain(`Subtotal: ${formatBRL(72)}`);
+		expect(message).toContain("Valor unitário: R$\u00a036,00");
+		expect(message).toContain("Subtotal: R$\u00a072,00");
 		expect(message).toContain("Observações: sem açúcar\nembalar 50% + café #1");
 		expect(message).toContain(
 			"Entendo que este envio não confirma o pedido nem realiza pagamento.",

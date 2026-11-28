@@ -129,7 +129,7 @@ const Header = ({
 						<a
 							href={withBase("/products")}
 							onClick={() => setIsOpen(false)}
-							className="mt-3 inline-flex justify-center rounded-full bg-cocoa-900 px-5 py-3 text-sm font-semibold text-white"
+							className="mt-3 inline-flex justify-center rounded-2xl [corner-shape:squircle] bg-cocoa-900 px-5 py-3 text-sm font-semibold text-white"
 						>
 							Fazer pedido
 						</a>
