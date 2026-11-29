@@ -1,14 +1,17 @@
 ---
 import "../styles/global.css";
+import BreadcrumbSchema from "../components/BreadcrumbSchema.astro";
 import Footer from "../components/Footer";
 import Header from "../components/header/Header";
 import { getRouteActiveNav } from "../components/header/nav";
+import OrganizationSchema from "../components/OrganizationSchema";
 import { withBase } from "../utils/paths";
 
 const DEFAULT_AUTHOR = "Brigadelirios";
-const DEFAULT_TITLE = "Brigadelirios | Brigadeiros artesanais";
+const DEFAULT_TITLE =
+	"Brigadelirios | Brigadeiros artesanais em Campo Grande, MS";
 const DEFAULT_DESCRIPTION =
-	"Brigadeiros artesanais feitos com afeto. Conheça nossos sabores e faça sua encomenda pelo WhatsApp.";
+	"Brigadeiros artesanais feitos com afeto em Campo Grande, Mato Grosso do Sul. Conheça nossos sabores e faça sua encomenda pelo WhatsApp.";
 const DEFAULT_OG_IMAGE =
 	"https://res.cloudinary.com/dogo0tzcm/image/upload/f_auto,q_auto,w_1200,h_630,c_fill/v1793891040/home-hero-image_uxfewa.jpg";
 
@@ -46,6 +49,7 @@ const activeNav = getRouteActiveNav(Astro.url.pathname);
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:image" content={image} />
+		<meta property="og:image:alt" content={title} />
 		<meta name="twitter:card" content="summary_large_image" />
 		<link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
     <link rel="icon" type="image/png" href={withBase("/favicon.png")} />
@@ -54,6 +58,8 @@ const activeNav = getRouteActiveNav(Astro.url.pathname);
 		<title>{title}</title>
 	</head>
 	<body>
+    <OrganizationSchema />
+    <BreadcrumbSchema pathname={Astro.url.pathname} />
     <div id="root">
       <Header activeNav={activeNav} client:visible />
         <main>

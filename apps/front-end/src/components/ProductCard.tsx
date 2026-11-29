@@ -1,7 +1,7 @@
 import { createImageUrlBuilder } from "@sanity/image-url";
 import type { Product } from "../../types";
 import { withBase } from "../utils/paths";
-import { sanityClient } from "../utils/sanity-client";
+import { getSanityClient } from "../utils/sanity-client";
 import PriceDisplay from "./PriceDisplay";
 import ArrowIcon from "./utils/ArrowIcon";
 import {
@@ -9,14 +9,21 @@ import {
 	availabilityLabel,
 } from "./utils/availability";
 
-const imageUrlBuilder = createImageUrlBuilder(sanityClient);
+let imageUrlBuilder: ReturnType<typeof createImageUrlBuilder> | null = null;
+
+function getImageUrlBuilder() {
+	if (!imageUrlBuilder) {
+		imageUrlBuilder = createImageUrlBuilder(getSanityClient());
+	}
+	return imageUrlBuilder;
+}
 
 const CARD_WIDTHS = [320, 480, 640, 960] as const;
 const CARD_SIZES =
 	"(min-width: 1024px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2.5rem)";
 
 function buildImageUrl(product: Product, width: number) {
-	return imageUrlBuilder
+	return getImageUrlBuilder()
 		.image(product.data.image)
 		.width(width)
 		.height(Math.round((width * 3) / 4))
@@ -38,7 +45,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
 	return (
 		<article
 			className="group flex h-full flex-col overflow-hidden rounded-4xl [corner-shape:squircle]
-      border border-blush-100 bg-white shadow-[0_12px_40px_rgba(90,50,50,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_50px_rgba(90,50,50,0.12)] "
+      border border-blush-100 bg-white shadow-[0_12px_40px_rgba(90,50,50,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_50px_rgba(90,50,50,0.12)]"
 		>
 			<a
 				href={withBase(`/products/${product.data.slug}`)}
