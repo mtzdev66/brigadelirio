@@ -1,8 +1,15 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import ProductCard from "../../src/components/ProductCard";
 import { formatBRLString } from "../../src/components/utils/currency";
 import { makeProduct } from "../fixtures/products";
+
+vi.mock("../../src/utils/sanity-client", () => ({
+	getSanityClient: vi.fn(() => ({
+		projectId: "test-project",
+		dataset: "production",
+	})),
+}));
 
 describe("ProductCard", () => {
 	it("shows the available status badge by default", () => {

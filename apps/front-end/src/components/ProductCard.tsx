@@ -1,7 +1,7 @@
 import { createImageUrlBuilder } from "@sanity/image-url";
 import type { Product } from "../../types";
 import { withBase } from "../utils/paths";
-import { sanityClient } from "../utils/sanity-client";
+import { getSanityClient } from "../utils/sanity-client";
 import PriceDisplay from "./PriceDisplay";
 import ArrowIcon from "./utils/ArrowIcon";
 import {
@@ -9,14 +9,21 @@ import {
 	availabilityLabel,
 } from "./utils/availability";
 
-const imageUrlBuilder = createImageUrlBuilder(sanityClient);
+let imageUrlBuilder: ReturnType<typeof createImageUrlBuilder> | null = null;
+
+function getImageUrlBuilder() {
+	if (!imageUrlBuilder) {
+		imageUrlBuilder = createImageUrlBuilder(getSanityClient());
+	}
+	return imageUrlBuilder;
+}
 
 const CARD_WIDTHS = [320, 480, 640, 960] as const;
 const CARD_SIZES =
 	"(min-width: 1024px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2.5rem)";
 
 function buildImageUrl(product: Product, width: number) {
-	return imageUrlBuilder
+	return getImageUrlBuilder()
 		.image(product.data.image)
 		.width(width)
 		.height(Math.round((width * 3) / 4))
