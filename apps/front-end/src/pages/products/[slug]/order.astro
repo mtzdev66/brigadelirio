@@ -19,8 +19,8 @@ const { product } = Astro.props;
 ---
 
 <BaseLayout
-  title={`Pedido: ${product.data.name} | Brigadelirios`}
-  description={`Personalize seu pedido de ${product.data.name} e envie sua solicitação pelo WhatsApp.`}
+  title={`Pedido: ${product.data.name} | Brigadelirios - Campo Grande, MS`}
+  description={`Personalize seu pedido de ${product.data.name} em Campo Grande, MS, e envie sua solicitação pelo WhatsApp.`}
   image={product.data.image}
 >
   <OrderPage product={product} client:visible />

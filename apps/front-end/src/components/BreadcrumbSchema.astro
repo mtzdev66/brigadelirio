@@ -1,0 +1,64 @@
+---
+import { getCollection } from "astro:content";
+
+interface Props {
+	pathname: string;
+}
+
+const { pathname } = Astro.props;
+
+const parts = pathname.split("/").filter(Boolean);
+const breadcrumbs: Array<{ name: string; url: string }> = [
+	{
+		name: "Início",
+		url: "https://www.brigadelirio.com",
+	},
+];
+
+let currentUrl = "https://www.brigadelirio.com";
+
+const products = await getCollection("products");
+const productBySlug = new Map(
+	products.map((entry) => [entry.data.slug, entry.data.name]),
+);
+
+if (parts.includes("products")) {
+	currentUrl += "/products";
+	breadcrumbs.push({
+		name: "Produtos",
+		url: currentUrl,
+	});
+
+	const slugIndex = parts.indexOf("products");
+	if (slugIndex + 1 < parts.length) {
+		const slug = parts[slugIndex + 1];
+		const productName = productBySlug.get(slug) ?? slug;
+		currentUrl += `/${slug}`;
+		breadcrumbs.push({
+			name: productName,
+			url: currentUrl,
+		});
+
+		if (slugIndex + 2 < parts.length && parts[slugIndex + 2] === "order") {
+			currentUrl += "/order";
+			breadcrumbs.push({
+				name: "Fazer Pedido",
+				url: currentUrl,
+			});
+		}
+	}
+}
+
+const jsonLd = {
+	"@context": "https://schema.org/",
+	"@type": "BreadcrumbList",
+	itemListElement: breadcrumbs.map((item, index) => ({
+		"@type": "ListItem",
+		position: index + 1,
+		name: item.name,
+		item: item.url,
+	})),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
