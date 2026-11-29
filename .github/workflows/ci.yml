@@ -24,6 +24,19 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Verify Sanity environment
+        run: |
+          if [ -z "$SANITY_PROJECT_ID" ]; then
+            echo "::error::SANITY_PROJECT_ID is missing"
+            exit 1
+          fi
+
+          if [ -z "$SANITY_DATASET" ]; then
+            echo "::error::SANITY_DATASET is missing"
+            exit 1
+          fi
+          echo "Sanity environment variables are configured."
+
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
