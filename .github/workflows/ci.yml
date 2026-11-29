@@ -26,12 +26,12 @@ jobs:
 
       - name: Verify Sanity environment
         run: |
-          if [ -z "$SANITY_PROJECT_ID" ]; then
+          if [ -z "$PUBLIC_SANITY_PROJECT_ID" ]; then
             echo "::error::SANITY_PROJECT_ID is missing"
             exit 1
           fi
 
-          if [ -z "$SANITY_DATASET" ]; then
+          if [ -z "$PUBLIC_SANITY_DATASET" ]; then
             echo "::error::SANITY_DATASET is missing"
             exit 1
           fi
