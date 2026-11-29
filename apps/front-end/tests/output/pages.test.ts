@@ -342,4 +342,75 @@ describe("generated pages", () => {
 
 		expect(refresh?.getAttribute("content")).toContain("url=/");
 	});
+
+	it("renders BreadcrumbList schema on every page", async () => {
+		for (const path of pagePaths) {
+			const root = await readPage(path);
+			const breadcrumbScripts = root.querySelectorAll(
+				'script[type="application/ld+json"]',
+			);
+			const hasBreadcrumb = Array.from(breadcrumbScripts).some((script) => {
+				try {
+					const data = JSON.parse(script.textContent ?? "");
+					return data["@type"] === "BreadcrumbList";
+				} catch {
+					return false;
+				}
+			});
+
+			expect(hasBreadcrumb, path).toBe(true);
+		}
+	});
+
+	it("uses dynamic product names (not raw slugs) in breadcrumb schema", async () => {
+		for (const product of productFixtures) {
+			const detail = await readPage(`products/${product.slug}/index.html`);
+			const scripts = detail.querySelectorAll(
+				'script[type="application/ld+json"]',
+			);
+			const breadcrumb = Array.from(scripts).find((script) => {
+				try {
+					const data = JSON.parse(script.textContent ?? "");
+					return data["@type"] === "BreadcrumbList";
+				} catch {
+					return false;
+				}
+			});
+
+			expect(breadcrumb, product.slug).toBeDefined();
+			const breadcrumbData = JSON.parse(breadcrumb?.textContent ?? "{}");
+			const items = breadcrumbData.itemListElement ?? [];
+			const productItem = items.find(
+				(item: { name: string }) => item.name === product.name,
+			);
+
+			expect(productItem, product.slug).toBeDefined();
+			// Should not be the raw slug
+			expect(productItem?.name, product.slug).not.toBe(product.slug);
+		}
+	});
+
+	it("includes Fazer Pedido step in breadcrumb on order pages", async () => {
+		for (const product of availableProducts) {
+			const order = await readPage(`products/${product.slug}/order/index.html`);
+			const scripts = order.querySelectorAll(
+				'script[type="application/ld+json"]',
+			);
+			const breadcrumb = Array.from(scripts).find((script) => {
+				try {
+					const data = JSON.parse(script.textContent ?? "");
+					return data["@type"] === "BreadcrumbList";
+				} catch {
+					return false;
+				}
+			});
+
+			expect(breadcrumb, product.slug).toBeDefined();
+			const breadcrumbData = JSON.parse(breadcrumb?.textContent ?? "{}");
+			const items = breadcrumbData.itemListElement ?? [];
+			const names = items.map((item: { name: string }) => item.name);
+
+			expect(names, product.slug).toContain("Fazer Pedido");
+		}
+	});
 });
