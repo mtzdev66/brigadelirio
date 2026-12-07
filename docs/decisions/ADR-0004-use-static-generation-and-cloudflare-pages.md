@@ -35,3 +35,14 @@ Fetch published Sanity content at build time. Changes made in Sanity become visi
 - **Server-side rendering on a Node.js host:** Rejected for the MVP because request-time rendering is not currently required.
 - **A managed hosting platform with server functions:** Could support future server-side features, but would add capabilities that are not needed yet.
 - **Manual static file uploads:** Rejected in favor of repeatable CI/CD deployment.
+
+## Implementation
+
+Deployments use Wrangler's direct upload from GitHub Actions. Wrangler configuration
+lives in the repository-root `wrangler.jsonc`, which points at the Astro build output
+in `apps/front-end/dist`. The deploy workflow runs only after the CI workflow succeeds
+on `main`, so the commit that was validated is the commit that is published.
+
+Local production and preview deployments can be run with `pnpm run deploy:pages` and
+`pnpm run deploy:pages:preview`. See [DEPLOYMENT.md](../DEPLOYMENT.md) for setup,
+secrets, rollback, and troubleshooting.

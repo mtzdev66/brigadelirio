@@ -25,6 +25,7 @@ no transactional database, and no automatic payment verification.
 - [Conventions](docs/CONVENTIONS.md)
 - [Quality](docs/QUALITY.md)
 - [Testing](docs/TESTING.md)
+- [Deployment](docs/DEPLOYMENT.md)
 - Architecture Decision Records:
   - [ADR-0001 — Adopt pnpm Workspaces](docs/decisions/ADR-0001-adopt-pnpm-workspaces.md)
   - [ADR-0002 — Use Astro for the frontend](docs/decisions/ADR-0002-use-astro-for-the-frontend.md)

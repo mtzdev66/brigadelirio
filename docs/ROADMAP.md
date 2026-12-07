@@ -99,11 +99,11 @@ The roadmap describes intended outcomes, not fixed calendar dates. Work may be r
 
 ### Deliverables
 
-- [ ] Configure the Astro site for the correct Cloudflare Pages URL and base path.
-- [ ] Configure the build and deployment workflow.
-- [ ] Verify the production build and generated static output.
+- [x] Configure the Astro site for the correct Cloudflare Pages URL and base path.
+- [x] Configure the build and deployment workflow.
+- [x] Verify the production build and generated static output.
 - [ ] Configure a Sanity-triggered rebuild if practical and supported by the selected GitHub Actions workflow.
-- [ ] Add a deployment troubleshooting guide.
+- [x] Add a deployment troubleshooting guide.
 - [ ] Review accessibility, metadata, social sharing previews, and basic SEO.
 - [ ] Test the site on mobile and desktop.
 - [ ] Verify that no secrets are committed or included in generated client assets.

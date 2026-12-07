@@ -27,3 +27,7 @@ pnpm-debug.log*
 
 # Astro specific
 /.astro/
+
+# Wrangler and Cloudflare Pages
+.wrangler/
+.dev.vars
