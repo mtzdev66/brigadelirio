@@ -1,7 +1,6 @@
 {
-  "name": "brigadelirio",
-  "compatibility_date": "2026-12-08",
-  "assets": {
-    "directory": "./dist"
-  }
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "brigadelirio",
+	"pages_build_output_dir": "apps/front-end/dist",
+	"compatibility_date": "2026-12-07"
 }
