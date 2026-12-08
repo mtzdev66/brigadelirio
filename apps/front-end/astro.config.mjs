@@ -10,7 +10,7 @@ const base = process.env.ASTRO_BASE ?? "/";
 
 // https://astro.build/config
 export default defineConfig({
-	site: "https://www.brigadelirio.com",
+	site: "https://brigadelirio-atelie.com",
 	base,
 	outDir: process.env.ASTRO_OUT_DIR ?? "./dist",
 	vite: { plugins: [tailwindcss()] },
