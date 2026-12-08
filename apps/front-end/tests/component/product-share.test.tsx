@@ -54,7 +54,7 @@ describe("ProductShare", () => {
 
 	afterEach(() => {
 		vi.unstubAllEnvs();
-		delete (navigator as any).share;
+		delete (navigator as { share?: unknown }).share;
 	});
 
 	it("renders a heading and the five share options", () => {

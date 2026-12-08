@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import type { Product } from "../../types";
 import {
 	buildFacebookShareUrl,

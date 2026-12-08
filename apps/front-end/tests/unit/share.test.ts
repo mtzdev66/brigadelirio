@@ -70,7 +70,7 @@ describe("buildWhatsAppShareUrl", () => {
 		const message = "Olá! Quero saber mais sobre este produto.";
 		const url = buildWhatsAppShareUrl(message);
 
-		expect(url).toBe("https://wa.me/?text=" + encodeURIComponent(message));
+		expect(url).toBe(`https://wa.me/?text=${encodeURIComponent(message)}`);
 	});
 
 	it("encodes reserved URL characters", () => {
