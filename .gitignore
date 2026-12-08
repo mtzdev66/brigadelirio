@@ -12,6 +12,9 @@ playwright-report/
 test-results/
 test-results-base/
 
+# Vitest artifacts
+.vitest/
+
 # Environment variables (please create your own .env file)
 .env
 
@@ -27,7 +30,3 @@ pnpm-debug.log*
 
 # Astro specific
 /.astro/
-
-# Wrangler and Cloudflare Pages
-.wrangler/
-.dev.vars

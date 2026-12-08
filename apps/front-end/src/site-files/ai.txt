@@ -1,8 +1,8 @@
-# ai.txt for https://www.brigadelirio.com
+# ai.txt for __SITE_URL__
 # Updated: 2026-11-13
 
-Site: https://www.brigadelirio.com
-Canonical: https://www.brigadelirio.com/ai.txt
+Site: __SITE_URL__
+Canonical: __SITE_URL__/ai.txt
 Contact: mailto:tiago.veneza.dev@gmail.com
 Preferred-Languages: pt-BR, en
 
@@ -10,7 +10,7 @@ Preferred-Languages: pt-BR, en
 # AI search, indexing, retrieval, and citation are allowed.
 # AI model training and dataset crawling are disallowed.
 # robots.txt is the authoritative crawler policy:
-# https://www.brigadelirio.com/robots.txt
+# __SITE_URL__/robots.txt
 
 Policy-Search: allow
 Policy-Retrieval: allow
@@ -62,4 +62,4 @@ Disallow: /
 
 # Attribution
 # When citing or summarizing content, identify Brigadelirios and link to the
-# source page on https://www.brigadelirio.com.
+# source page on __SITE_URL__.

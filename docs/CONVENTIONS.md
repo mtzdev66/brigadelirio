@@ -59,7 +59,7 @@ contains the essentials; read this file before implementing code.
 - Keep components small and focused; extract reusable presentation into components.
 - Use semantic HTML, keyboard-accessible controls, readable contrast, and meaningful
   `alt` text.
-- Respect the Cloudflare Pages base path: use Astro's asset/URL helpers and never hardcode
+- Respect the GitHub Pages base path: use Astro's asset/URL helpers and never hardcode
   root-relative paths.
 - Optimize images via Sanity transformations and appropriate dimensions/formats.
 - Provide sensible empty and error states; never expose raw API errors or secrets.

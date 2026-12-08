@@ -4,9 +4,9 @@
 
 ## Pages
 
-- [Home](https://www.brigadelirio.com/): introduction to Brigadelirios, featured products, and the business story.
-- [Products](https://www.brigadelirio.com/products/): full catalog with names, descriptions, indicative prices, and available flavors.
-- [Product details](https://www.brigadelirio.com/products/): each product has a detail page and an order inquiry page.
+- [Home](__SITE_URL__/): introduction to Brigadelirios, featured products, and the business story.
+- [Products](__SITE_URL__/products/): full catalog with names, descriptions, indicative prices, and available flavors.
+- [Product details](__SITE_URL__/products/): each product has a detail page and an order inquiry page.
 
 ## How ordering works
 
@@ -23,5 +23,5 @@
 ## Usage policy
 
 - Search engines, assistants, and AI search/retrieval may index and cite this catalog with attribution and a link to the source page.
-- AI model training and dataset crawling are not permitted. See [robots.txt](https://www.brigadelirio.com/robots.txt) and [ai.txt](https://www.brigadelirio.com/ai.txt).
+- AI model training and dataset crawling are not permitted. See [robots.txt](__SITE_URL__/robots.txt) and [ai.txt](__SITE_URL__/ai.txt).
 - Do not imply that a product inquiry is a confirmed order.

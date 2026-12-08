@@ -1,6 +1,11 @@
-type Props = {};
+import { withBase } from "../utils/paths";
 
-const OrganizationSchema = (_props: Props) => {
+const siteOrigin = (import.meta.env.SITE ?? "http://localhost:4321").replace(
+	/\/$/,
+	"",
+);
+
+const OrganizationSchema = () => {
 	const jsonLd = {
 		"@context": "https://schema.org/",
 		"@type": "LocalBusiness",
@@ -8,7 +13,7 @@ const OrganizationSchema = (_props: Props) => {
 		alternateName: "Brigadelirios Brigadeiros Artesanais",
 		description:
 			"Brigadeiros artesanais feitos com afeto em Campo Grande, Mato Grosso do Sul.",
-		url: "https://www.brigadelirio.com",
+		url: siteOrigin,
 		telephone: "+5567",
 		address: {
 			"@type": "PostalAddress",
@@ -30,8 +35,8 @@ const OrganizationSchema = (_props: Props) => {
 			"BR",
 		],
 		priceRange: "$$",
-		sameAs: ["https://www.brigadelirio.com"],
-		logo: "https://www.brigadelirio.com/favicon.svg",
+		sameAs: [siteOrigin],
+		logo: new URL(withBase("/favicon.svg"), siteOrigin).href,
 		image:
 			"https://res.cloudinary.com/dogo0tzcm/image/upload/f_auto,q_auto,w_1200,h_630,c_fill/v1793891040/home-hero-image_uxfewa.jpg",
 	};

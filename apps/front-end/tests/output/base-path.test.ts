@@ -2,6 +2,7 @@ import { access, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parse } from "node-html-parser";
 import { beforeAll, describe, expect, it } from "vitest";
+import { siteOrigin } from "../support/site";
 
 const dist = resolve("dist-base");
 const base = "/brigadelirio/";
@@ -65,9 +66,7 @@ describe("base-path build", () => {
 			.querySelector('meta[property="og:url"]')
 			?.getAttribute("content");
 
-		expect(canonical).toBe(
-			"https://www.brigadelirio.com/brigadelirio/products/",
-		);
+		expect(canonical).toBe(`${siteOrigin}/brigadelirio/products/`);
 		expect(ogUrl).toBe(canonical);
 	});
 
