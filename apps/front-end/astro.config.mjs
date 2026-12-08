@@ -60,7 +60,6 @@ const siteFiles = () => ({
 
 // https://astro.build/config
 export default defineConfig({
-
 	site,
 	base,
 	outDir: process.env.ASTRO_OUT_DIR ?? "./dist",
