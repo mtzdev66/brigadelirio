@@ -1,4 +1,4 @@
-# robots.txt for https://www.brigadelirio.com
+# robots.txt for __SITE_URL__
 # AI policy: search/retrieval is allowed; model training and dataset crawlers are not.
 
 # Search engines, assistants, and user-requested AI fetchers.
@@ -70,4 +70,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 
-Sitemap: https://www.brigadelirio.com/sitemap-index.xml
+Sitemap: __SITE_URL__/sitemap-index.xml

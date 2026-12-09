@@ -5,9 +5,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { formatBRLString } from "../../src/components/utils/currency";
 import { getProductPricing } from "../../src/components/utils/discount";
 import { productFixtures } from "../fixtures/products";
+import { siteOrigin } from "../support/site";
 
 const dist = resolve("dist");
-const siteOrigin = "https://www.brigadelirio.com";
 
 const readPage = async (path: string) =>
 	parse(await readFile(resolve(dist, path), "utf8"));

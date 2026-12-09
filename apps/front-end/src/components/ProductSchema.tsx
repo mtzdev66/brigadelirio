@@ -1,14 +1,21 @@
 import type { ProductData } from "../content/product-schema";
+import { withBase } from "../utils/paths";
 import { getProductPricing } from "./utils/discount";
 
 interface Props {
 	product: ProductData;
 }
 
-const ProductSchema = ({ product }: Props) => {
-	const productUrl = `https://www.brigadelirio.com/products/${product.slug}`;
+const siteOrigin = import.meta.env.SITE ?? "http://localhost:4321";
 
-	const orderUrl = `${productUrl}/order`;
+const ProductSchema = ({ product }: Props) => {
+	const productUrl = new URL(withBase(`/products/${product.slug}`), siteOrigin)
+		.href;
+
+	const orderUrl = new URL(
+		withBase(`/products/${product.slug}/order`),
+		siteOrigin,
+	).href;
 
 	const pricing = getProductPricing(
 		product.price,

@@ -23,8 +23,6 @@
 		"test:output": "pnpm --filter front-end test:output",
 		"test:e2e": "pnpm --filter front-end test:e2e",
 		"test:e2e:base": "pnpm --filter front-end test:e2e:base",
-		"deploy": "pnpm build && wrangler pages deploy --cwd apps/front-end",
-		"deploy:preview": "pnpm build && wrangler deploy --dry-run",
 		"verify": "pnpm lint:ci && pnpm typecheck && pnpm test:unit && pnpm build:test && pnpm build:test:empty && pnpm build:test:base && pnpm test:output && pnpm test:e2e && pnpm test:e2e:base"
 	},
 	"devEngines": {
@@ -36,7 +34,6 @@
 	},
 	"packageManager": "pnpm@12.18.0",
 	"devDependencies": {
-		"@biomejs/biome": "2.6.2",
-		"wrangler": "^4.171.0"
+		"@biomejs/biome": "2.6.2"
 	}
 }

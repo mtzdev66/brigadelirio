@@ -2,9 +2,9 @@ import { access, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { productFixtures } from "../fixtures/products";
+import { siteOrigin } from "../support/site";
 
 const dist = resolve("dist");
-const siteOrigin = "https://www.brigadelirio.com";
 
 const readText = async (path: string) => readFile(resolve(dist, path), "utf8");
 

@@ -5,6 +5,7 @@ import {
 } from "../../scripts/env-validation.mjs";
 
 const validEnv = {
+	PUBLIC_SITE_URL: "https://www.example.com",
 	PUBLIC_SANITY_PROJECT_ID: "project-id",
 	PUBLIC_SANITY_DATASET: "production",
 	PUBLIC_BRIGADELIRIO_WHATSAPP_NUMBER: "+55 (11) 99999-9999",
@@ -67,7 +68,20 @@ describe("validateBuildEnv", () => {
 		expect(errors[0]).toMatch(/DATASET/);
 	});
 
+	it.each(["", "www.example.com", "ftp://example.com", "not a url"])(
+		"rejects the site URL %j",
+		(siteUrl) => {
+			const errors = validateBuildEnv({
+				...validEnv,
+				PUBLIC_SITE_URL: siteUrl,
+			});
+
+			expect(errors).toHaveLength(1);
+			expect(errors[0]).toMatch(/PUBLIC_SITE_URL/);
+		},
+	);
+
 	it("reports every missing value at once", () => {
-		expect(validateBuildEnv({})).toHaveLength(3);
+		expect(validateBuildEnv({})).toHaveLength(4);
 	});
 });

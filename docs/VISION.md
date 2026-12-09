@@ -55,7 +55,7 @@ The MVP includes:
 - A WhatsApp order inquiry flow that pre-fills a message with selected products, quantities, applied discounts, and relevant notes.
 - Clear messaging that availability, final totals, delivery or pickup, and payment are confirmed by the business over WhatsApp.
 - A Sanity Studio content-management experience for the business owner.
-- Static deployment to Cloudflare Pages.
+- Static deployment to GitHub Pages.
 - Automated checks for formatting/linting, type checking, tests, and production build.
 - Project documentation and Architecture Decision Records (ADRs).
 
@@ -80,7 +80,7 @@ These items may be reconsidered based on actual business needs and usage.
 
 - The business owner can access Sanity Studio and is comfortable with a short onboarding session.
 - Sanity is the source of truth for published catalog content.
-- The public website is statically generated and hosted on Cloudflare Pages.
+- The public website is statically generated and hosted on GitHub Pages.
 - Content changes reach the public website after a successful rebuild and deployment, potentially triggered by a webhook if supported by the chosen workflow.
 - The customer must explicitly send the pre-filled WhatsApp message; opening WhatsApp does not submit an order automatically.
 - The business owner confirms availability, final price, delivery or pickup details, and Pix instructions manually.
@@ -89,7 +89,7 @@ These items may be reconsidered based on actual business needs and usage.
 - The project uses pnpm Workspaces with one root `pnpm-lock.yaml`.
 - Each workspace owns its relevant tests and validation scripts. Root scripts orchestrate those workspace scripts.
 - TypeScript and Node.js are the default language/runtime choices for tooling and any future back-end, but a back-end is not part of the MVP.
-- Cloudflare Pages serves static assets and does not provide a runtime for server-side rendering or private server-side secrets.
+- GitHub Pages serves static assets and does not provide a runtime for server-side rendering or private server-side secrets.
 
 ## 9. Success Criteria
 
@@ -100,7 +100,7 @@ The MVP is considered successful when:
 4. A customer can select a product and quantity and open WhatsApp with a correctly encoded, readable order inquiry.
 5. The message clearly requests confirmation rather than implying that an order or payment has already been accepted.
 6. The website does not expose private API tokens or other secrets in client-side code.
-7. The production build succeeds and the static output works under the configured Cloudflare Pages base path.
+7. The production build succeeds and the static output works under the configured GitHub Pages base path.
 8. Automated quality checks and workspace tests pass in CI.
 9. Documentation explains local setup, content editing, deployment, and the current limitations of the order flow.
 

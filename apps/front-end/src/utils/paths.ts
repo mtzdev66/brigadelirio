@@ -1,7 +1,7 @@
 /**
  * Prefixes a site-root path with Astro's configured base path.
  *
- * Static hosting platforms such as Cloudflare Pages serve project sites from a
+ * Static hosting platforms such as GitHub Pages serve project sites from a
  * subpath, so hardcoded root-relative URLs break in production. Always use this
  * helper for internal links and public assets.
  */

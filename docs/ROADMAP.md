@@ -9,7 +9,7 @@ The roadmap describes intended outcomes, not fixed calendar dates. Work may be r
 ## 2. Delivery Principles
 
 - Ship a small, usable increment at each phase.
-- Keep the public website static and deployable on Cloudflare Pages for the MVP.
+- Keep the public website static and deployable on GitHub Pages for the MVP.
 - Use Sanity as the catalog content source.
 - Do not implement a custom back-end unless a requirement cannot be handled safely and reasonably by the selected managed services and static front-end.
 - Keep each workspace responsible for its own relevant tests and validation commands.
@@ -99,7 +99,7 @@ The roadmap describes intended outcomes, not fixed calendar dates. Work may be r
 
 ### Deliverables
 
-- [x] Configure the Astro site for the correct Cloudflare Pages URL and base path.
+- [x] Configure the Astro site for the correct GitHub Pages URL and base path.
 - [x] Configure the build and deployment workflow.
 - [x] Verify the production build and generated static output.
 - [ ] Configure a Sanity-triggered rebuild if practical and supported by the selected GitHub Actions workflow.
@@ -110,7 +110,7 @@ The roadmap describes intended outcomes, not fixed calendar dates. Work may be r
 
 ### Acceptance Criteria
 
-- A successful CI workflow builds and deploys the static website to the intended Cloudflare Pages URL.
+- A successful CI workflow builds and deploys the static website to the intended GitHub Pages URL.
 - Internal links and assets work under the configured base path.
 - The website can be deployed without a running Node.js application server.
 - A documented procedure exists to rebuild and redeploy after CMS changes.
@@ -182,6 +182,6 @@ Before the first public release:
 - [ ] Mobile layout and keyboard navigation have been checked.
 - [ ] Images are optimized.
 - [ ] CI checks pass.
-- [ ] Cloudflare Pages base path and links are verified.
+- [ ] GitHub Pages base path and links are verified.
 - [ ] No private keys or tokens are exposed.
 - [ ] Content editing and deployment instructions are available.

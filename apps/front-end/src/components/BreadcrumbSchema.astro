@@ -7,15 +7,16 @@ interface Props {
 
 const { pathname } = Astro.props;
 
+const siteOrigin = (Astro.site ?? new URL(import.meta.env.SITE)).origin;
 const parts = pathname.split("/").filter(Boolean);
 const breadcrumbs: Array<{ name: string; url: string }> = [
 	{
 		name: "Início",
-		url: "https://www.brigadelirio.com",
+		url: siteOrigin,
 	},
 ];
 
-let currentUrl = "https://www.brigadelirio.com";
+let currentUrl = siteOrigin;
 
 const products = await getCollection("products");
 const productBySlug = new Map(
