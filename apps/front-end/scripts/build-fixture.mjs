@@ -13,12 +13,8 @@ const fixturePath = resolve(
 const env = {
 	...process.env,
 	PRODUCTS_FIXTURE_FILE: fixturePath,
-<<<<<<< HEAD
 	PUBLIC_SITE_URL:
 		process.env.PUBLIC_SITE_URL ?? "https://www.brigadelirio.com",
-=======
-	PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL ?? "https://www.brigadelirio.com",
->>>>>>> 68231d1372686f279856b8cac4983fa7b1a76184
 	PUBLIC_SANITY_PROJECT_ID: "fixture-project",
 	PUBLIC_SANITY_DATASET: "fixture-dataset",
 	PUBLIC_BRIGADELIRIO_WHATSAPP_NUMBER: "5511999999999",
