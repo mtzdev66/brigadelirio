@@ -21,7 +21,7 @@ jobs:
     name: Deploy to GitHub Pages
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push'
+      contains(fromJSON('["push", "repository_dispatch"]'), github.event.workflow_run.event)
     runs-on: ubuntu-latest
     environment:
       name: github-pages
