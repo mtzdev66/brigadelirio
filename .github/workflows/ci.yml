@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - main
+  repository_dispatch:
+    types:
+      - sanity-content-updated
 
 permissions:
   contents: read
