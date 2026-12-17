@@ -1,33 +1,66 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { Product } from "../../../types";
 import { withBase } from "../../utils/paths";
+import { useCart } from "../cart/useCart";
 import PriceDisplay from "../PriceDisplay";
-import { createOrderMessage, createWhatsAppUrl } from "../services/whatsapp";
+import Toast from "../ui/Toast";
 import ArrowIcon from "../utils/ArrowIcon";
 import { getProductPricing } from "../utils/discount";
+import { MAX_ITEM_NOTES_LENGTH, MAX_ITEM_QUANTITY } from "../utils/orderLimits";
 import FormattedPrice from "./FormattedPrice";
 
 interface OrderPageProps {
 	product: Product;
-	/**
-	 * Injected for tests; production submits to WhatsApp by assigning the URL to
-	 * the current location.
-	 */
-	onNavigate?: (url: string) => void;
 }
 
-const navigateToWhatsApp = (url: string) => {
-	window.location.href = url;
-};
-
-const OrderPage = ({
-	product,
-	onNavigate = navigateToWhatsApp,
-}: OrderPageProps) => {
+const OrderPage = ({ product }: OrderPageProps) => {
+	const { dispatch } = useCart();
 	const [selectedFlavors, setSelectedFlavors] = useState<string[]>([]);
 	const [quantity, setQuantity] = useState(1);
 	const [notes, setNotes] = useState("");
 	const [errorMessage, setErrorMessage] = useState("");
+	const [toasts, setToasts] = useState<{ id: string; dismissing: boolean }[]>(
+		[],
+	);
+
+	const EXIT_DURATION = 300;
+	const MAX_VISIBLE_TOASTS = 4;
+
+	function addToast() {
+		const id = crypto.randomUUID();
+
+		if (toasts.length >= MAX_VISIBLE_TOASTS) {
+			// FIFO: dismiss the oldest toast first, then add the new one.
+			setToasts((current) => {
+				const next = [...current];
+				next[0] = { ...next[0], dismissing: true };
+				return next;
+			});
+
+			setTimeout(() => {
+				setToasts((current) => {
+					const next = current.slice(1);
+					return [...next, { id, dismissing: false }];
+				});
+			}, EXIT_DURATION);
+		} else {
+			setToasts((current) => [...current, { id, dismissing: false }]);
+		}
+	}
+
+	function dismissToast(id: string) {
+		setToasts((current) => {
+			const toast = current.find((t) => t.id === id);
+			if (!toast) return current;
+			return current.map((t) => (t.id === id ? { ...t, dismissing: true } : t));
+		});
+
+		setTimeout(() => {
+			setToasts((current) => current.filter((t) => t.id !== id));
+		}, EXIT_DURATION);
+	}
+
+	const dismissToastCallback = useCallback(dismissToast, []);
 
 	const pricing = getProductPricing(
 		product.data.price,
@@ -52,19 +85,27 @@ const OrderPage = ({
 	function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
 
-		if (selectedFlavors.length === 0) {
+		// Flavors are optional. Only require a selection when the product
+		// actually defines flavors; a product without flavors can be ordered
+		// as-is with an empty flavors list.
+		if (product.data.flavors.length > 0 && selectedFlavors.length === 0) {
 			setErrorMessage("Escolha pelo menos um sabor para continuar.");
 			return;
 		}
 
-		const message = createOrderMessage({
-			product,
-			flavors: selectedFlavors,
-			quantity,
-			notes,
+		dispatch({
+			type: "ADD_ITEM",
+			payload: {
+				productId: product.data.slug,
+				productName: product.data.name,
+				quantity,
+				flavors: selectedFlavors,
+				notes,
+			},
 		});
 
-		onNavigate(createWhatsAppUrl(message));
+		addToast();
+		setErrorMessage("");
 	}
 
 	return (
@@ -77,7 +118,7 @@ const OrderPage = ({
 					<ArrowIcon direction="left" /> Voltar aos detalhes
 				</a>
 				<div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr]">
-					<aside className="h-fit overflow-hidden rounded-4xl border border-blush-100 bg-white lg:sticky lg:top-28">
+					<aside className="h-fit overflow-hidden rounded-4xl [corner-shape:squircle] border border-blush-100 bg-white lg:sticky lg:top-28">
 						<img
 							src={product.data.image}
 							alt={product.data.imageAlt}
@@ -103,7 +144,7 @@ const OrderPage = ({
 
 					<form
 						onSubmit={handleSubmit}
-						className="rounded-4xl border border-blush-100 bg-white p-6 shadow-[0_12px_40px_rgba(90,50,50,0.06)] sm:p-9"
+						className="rounded-4xl [corner-shape:squircle] border border-blush-100 bg-white p-6 shadow-[0_12px_40px_rgba(90,50,50,0.06)] sm:p-9"
 					>
 						<div>
 							<span className="text-xs font-semibold uppercase tracking-[0.2em] text-blush-600">
@@ -114,53 +155,55 @@ const OrderPage = ({
 							</h2>
 						</div>
 
-						<fieldset
-							className="mt-9"
-							aria-describedby={errorMessage ? "flavor-error" : undefined}
-						>
-							<legend className="text-base font-semibold text-cocoa-900">
-								Escolha o sabor <span className="text-blush-600">*</span>
-							</legend>
-							<p className="mt-1 text-sm text-cocoa-700">
-								{quantity === 1
-									? "Escolha um sabor para cada unidade."
-									: `Escolha até ${quantity} sabores, um para cada unidade.`}
-							</p>
-							<div className="mt-4 grid gap-3 sm:grid-cols-2">
-								{product.data.flavors.map((flavor) => {
-									const isSelected = selectedFlavors.includes(flavor);
-									return (
-										<label
-											key={flavor}
-											className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 font-semibold transition ${
-												isSelected
-													? "border-blush-500 bg-blush-100 text-cocoa-900 ring-1 ring-blush-500"
-													: "border-blush-200 bg-cream-50 text-cocoa-700 hover:border-blush-400"
-											}`}
-										>
-											<input
-												type="checkbox"
-												name="sabores"
-												value={flavor}
-												checked={isSelected}
-												onChange={() => toggleFlavor(flavor)}
-												className="size-5 accent-blush-500"
-											/>
-											{flavor}
-										</label>
-									);
-								})}
-							</div>
-							{errorMessage && (
-								<p
-									id="flavor-error"
-									role="alert"
-									className="mt-3 text-sm font-bold text-red-700"
-								>
-									{errorMessage}
+						{product.data.flavors.length > 0 && (
+							<fieldset
+								className="mt-9"
+								aria-describedby={errorMessage ? "flavor-error" : undefined}
+							>
+								<legend className="text-base font-semibold text-cocoa-900">
+									Escolha o sabor <span className="text-blush-600">*</span>
+								</legend>
+								<p className="mt-1 text-sm text-cocoa-700">
+									{quantity === 1
+										? "Escolha um sabor para cada unidade."
+										: `Escolha até ${quantity} sabores, um para cada unidade.`}
 								</p>
-							)}
-						</fieldset>
+								<div className="mt-4 grid gap-3 sm:grid-cols-2">
+									{product.data.flavors.map((flavor) => {
+										const isSelected = selectedFlavors.includes(flavor);
+										return (
+											<label
+												key={flavor}
+												className={`flex cursor-pointer items-center gap-3 rounded-2xl [corner-shape:squircle] border p-4 font-semibold transition ${
+													isSelected
+														? "border-blush-500 bg-blush-100 text-cocoa-900 ring-1 ring-blush-500"
+														: "border-blush-200 bg-cream-50 text-cocoa-700 hover:border-blush-400"
+												}`}
+											>
+												<input
+													type="checkbox"
+													name="sabores"
+													value={flavor}
+													checked={isSelected}
+													onChange={() => toggleFlavor(flavor)}
+													className="size-5 accent-blush-500"
+												/>
+												{flavor}
+											</label>
+										);
+									})}
+								</div>
+								{errorMessage && (
+									<p
+										id="flavor-error"
+										role="alert"
+										className="mt-3 text-sm font-bold text-red-700"
+									>
+										{errorMessage}
+									</p>
+								)}
+							</fieldset>
+						)}
 
 						<fieldset className="mt-8">
 							<legend
@@ -169,7 +212,7 @@ const OrderPage = ({
 							>
 								Quantidade
 							</legend>
-							<div className="mt-3 inline-flex items-center rounded-full border border-blush-200 bg-blush-50 p-1">
+							<div className="mt-3 inline-flex items-center rounded-full [corner-shape:squircle] border border-blush-200 bg-blush-50 p-1">
 								<button
 									type="button"
 									onClick={() => {
@@ -179,7 +222,7 @@ const OrderPage = ({
 									}}
 									disabled={quantity === 1}
 									aria-label="Diminuir quantidade"
-									className="flex size-11 items-center justify-center rounded-full text-2xl font-medium text-cocoa-900 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-30"
+									className="flex size-11 items-center justify-center rounded-full [corner-shape:squircle] text-2xl font-medium text-cocoa-900 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-30"
 								>
 									−
 								</button>
@@ -192,18 +235,28 @@ const OrderPage = ({
 								</output>
 								<button
 									type="button"
-									onClick={() => setQuantity((value) => value + 1)}
+									onClick={() =>
+										setQuantity((value) =>
+											Math.min(MAX_ITEM_QUANTITY, value + 1),
+										)
+									}
+									disabled={quantity >= MAX_ITEM_QUANTITY}
 									aria-label="Aumentar quantidade"
-									className="flex size-11 items-center justify-center rounded-full text-2xl font-medium text-cocoa-900 transition hover:bg-white"
+									className="flex size-11 items-center justify-center rounded-full [corner-shape:squircle] text-2xl font-medium text-cocoa-900 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-30"
 								>
 									+
 								</button>
 							</div>
+							{quantity >= MAX_ITEM_QUANTITY && (
+								<p className="mt-2 text-sm text-cocoa-700">
+									Máximo de {MAX_ITEM_QUANTITY} unidades por item.
+								</p>
+							)}
 						</fieldset>
 
 						<div
 							aria-live="polite"
-							className="mt-8 grid gap-3 rounded-2xl border border-blush-200 bg-blush-50 p-5 sm:grid-cols-3"
+							className="mt-8 grid gap-3 rounded-4xl [corner-shape:squircle] border border-blush-200 bg-blush-50 p-5 sm:grid-cols-3"
 						>
 							<div>
 								<p className="text-xs font-medium uppercase tracking-wider text-cocoa-700">
@@ -250,17 +303,21 @@ const OrderPage = ({
 								id="notes"
 								value={notes}
 								onChange={(event) => setNotes(event.target.value)}
+								maxLength={MAX_ITEM_NOTES_LENGTH}
 								rows={5}
 								placeholder="Alguma preferência ou detalhe sobre seu pedido?"
-								className="mt-3 w-full resize-none rounded-2xl border border-blush-200 bg-cream-50 px-4 py-3 text-cocoa-900 outline-none transition placeholder:text-cocoa-700/60 focus:border-blush-500 focus:ring-2 focus:ring-blush-200"
+								className="mt-3 w-full resize-none rounded-4xl [corner-shape:squircle] border border-blush-200 bg-cream-50 px-4 py-3 text-cocoa-900 outline-none transition placeholder:text-cocoa-700/60 focus:border-blush-500 focus:ring-2 focus:ring-blush-200"
 							/>
+							<p className="mt-1 text-right text-xs text-cocoa-500">
+								{notes.length}/{MAX_ITEM_NOTES_LENGTH} caracteres
+							</p>
 						</div>
 
 						<button
 							type="submit"
-							className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-cocoa-900 px-8 py-4 font-semibold text-white shadow-lg transition hover:bg-cocoa-800"
+							className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full [corner-shape:squircle] bg-cocoa-900 px-8 py-4 font-semibold text-white shadow-lg transition hover:bg-cocoa-800"
 						>
-							Adicionar ao pedido
+							Adicionar ao carrinho
 							<ArrowIcon />
 						</button>
 						<p className="mt-3 text-center text-xs leading-relaxed text-cocoa-700">
@@ -268,6 +325,18 @@ const OrderPage = ({
 							combinados depois.
 						</p>
 					</form>
+					{toasts.map((toast, index) => (
+						<Toast
+							key={toast.id}
+							id={toast.id}
+							index={index}
+							dismissing={toast.dismissing}
+							title="Item adicionado ao carrinho!"
+							variant="success"
+							durationMs={3000}
+							onDismiss={dismissToastCallback}
+						/>
+					))}
 				</div>
 			</div>
 		</div>
