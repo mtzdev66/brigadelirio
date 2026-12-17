@@ -74,15 +74,15 @@ The roadmap describes intended outcomes, not fixed calendar dates. Work may be r
 
 ### Deliverables
 
-- [ ] Add an order inquiry action to product cards and/or product detail pages.
-- [ ] Let customers select a quantity.
-- [ ] Include product name, quantity, and displayed unit price in the message.
-- [ ] If multi-product selection is supported in the first release, include each selected item and the estimated subtotal.
-- [ ] Include applied promotional discounts (percentage or fixed value) and calculated subtotals in the inquiry message.
-- [ ] Support optional customer notes.
-- [ ] Encode the WhatsApp message safely for a `wa.me` URL.
-- [ ] Include a clear statement that availability and final price must be confirmed by the business.
-- [ ] Document manual confirmation of delivery/pickup details and Pix payment.
+- [x] Add an order inquiry action to product cards and/or product detail pages.
+- [x] Let customers select a quantity.
+- [x] Include product name, quantity, and displayed unit price in the message.
+- [x] Support multi-product selection through an in-memory cart with per-item personalization and review page, including each selected item and the estimated subtotal.
+- [x] Include applied promotional discounts (percentage or fixed value) and calculated subtotals in the inquiry message.
+- [x] Support optional per-item and order-level customer notes.
+- [x] Encode the WhatsApp message safely for a `wa.me` URL.
+- [x] Include a clear statement that availability and final price must be confirmed by the business.
+- [x] Document manual confirmation of delivery/pickup details and Pix payment.
 
 ### Acceptance Criteria
 
