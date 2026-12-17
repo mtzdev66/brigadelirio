@@ -42,7 +42,7 @@ const Footer = ({ isBackToTopVisible = false }: FooterProps) => {
 				type="button"
 				aria-label="Voltar ao topo"
 				onClick={handleBackToTop}
-				className={`fixed bottom-5 right-5 z-40 flex size-12 items-center justify-center rounded-full border border-white/15 bg-cocoa-900/90 text-blush-100 shadow-lg backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:bg-cocoa-800 focus-visible:translate-y-0 ${
+				className={`fixed bottom-5 right-5 z-40 flex size-12 items-center justify-center rounded-full [corner-shape:squircle] border border-white/15 bg-cocoa-900/90 text-blush-100 shadow-lg backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:bg-cocoa-800 focus-visible:translate-y-0 ${
 					isBackToTopVisible
 						? "pointer-events-auto translate-y-0 opacity-100"
 						: "pointer-events-none translate-y-3 opacity-0"

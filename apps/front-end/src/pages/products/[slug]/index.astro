@@ -40,7 +40,7 @@ const { product } = Astro.props;
         <ArrowIcon direction="left" /> Todos os produtos
       </a>
       <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <div class="overflow-hidden rounded-[2.5rem] bg-blush-100">
+        <div class="overflow-hidden rounded-4xl [corner-shape:squircle] bg-blush-100">
           <img
             src={product.data.image}
             alt={product.data.imageAlt}
@@ -50,12 +50,12 @@ const { product } = Astro.props;
         <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div class="flex flex-wrap items-center gap-3">
             {product.data.badge && (
-              <span class="rounded-full bg-blush-100 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-blush-600">
+              <span class="rounded-2xl [corner-shape:squircle] bg-blush-100 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-blush-600">
                 {product.data.badge}
               </span>
             )}
             <span
-              class={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider ${availabilityBadgeClassName(
+              class={`rounded-2xl [corner-shape:squircle] border px-4 py-2 text-xs font-semibold uppercase tracking-wider ${availabilityBadgeClassName(
                 product.data.availableForInquiry,
               )}`}
             >
@@ -83,7 +83,7 @@ const { product } = Astro.props;
             <div class="mt-4 flex flex-wrap gap-2">
               {product.data.flavors.map((flavor) => (
                 <span
-                  class="rounded-full border border-blush-200 bg-white px-4 py-2 text-sm font-semibold text-cocoa-700"
+                  class="rounded-full [corner-shape:squircle] border border-blush-200 bg-white px-4 py-2 text-sm font-semibold text-cocoa-700"
                 >
                   {flavor}
                 </span>
@@ -94,7 +94,7 @@ const { product } = Astro.props;
             <>
               <a
                 href={withBase(`/products/${product.data.slug}/order`)}
-                class="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-cocoa-900 px-8 py-4 font-semibold text-white shadow-lg transition hover:bg-cocoa-800 sm:w-auto"
+                class="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full [corner-shape:squircle] bg-cocoa-900 px-8 py-4 font-semibold text-white shadow-lg transition hover:bg-cocoa-800 sm:w-auto"
               >
                 Personalizar pedido <ArrowIcon />
               </a>
@@ -103,7 +103,7 @@ const { product } = Astro.props;
               </p>
             </>
           ) : (
-            <p class="mt-8 rounded-2xl border border-blush-200 bg-white px-5 py-4 text-sm font-semibold text-cocoa-800">
+            <p class="mt-8 rounded-2xl [corner-shape:squircle] border border-blush-200 bg-white px-5 py-4 text-sm font-semibold text-cocoa-800">
               Este produto está indisponível no momento. Fale com a gente pelo
               WhatsApp para saber quando ele volta.
             </p>
