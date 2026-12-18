@@ -107,7 +107,7 @@ test.describe("Order inquiry flow", () => {
 		await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
 		await expect(page.getByText("Item adicionado ao carrinho!")).toBeVisible();
 
-		const cartLink = page.getByRole("link", { name: /Carrinho \(2\)/ });
+		const cartLink = page.getByRole("button", { name: /Carrinho \(2\)/ });
 		await expect(cartLink.first()).toBeVisible();
 
 		// Navigate to a second product through in-app links so the in-memory
@@ -133,7 +133,7 @@ test.describe("Order inquiry flow", () => {
 			.click();
 		await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
 
-		await page.getByRole("link", { name: /Carrinho \(3\)/ }).click();
+		await page.getByRole("button", { name: /Carrinho \(3\)/ }).click();
 		await expect(
 			page.getByRole("heading", { name: "Seu carrinho" }),
 		).toBeVisible();
@@ -236,7 +236,7 @@ test.describe("Order inquiry flow", () => {
 		await expect(page.getByText("Item adicionado ao carrinho!")).toBeVisible();
 		expect(inquiry.url).toBeUndefined();
 
-		await page.getByRole("link", { name: /Carrinho \(1\)/ }).click();
+		await page.getByRole("button", { name: /Carrinho \(1\)/ }).click();
 		await expect(
 			page.getByRole("heading", { name: "Seu carrinho" }),
 		).toBeVisible();

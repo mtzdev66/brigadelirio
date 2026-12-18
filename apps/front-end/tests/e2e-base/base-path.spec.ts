@@ -62,7 +62,7 @@ test.describe("GitHub Pages base path", () => {
 		await page.getByRole("checkbox", { name: "Beijinho" }).click();
 		await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
 
-		await page.getByRole("link", { name: /Carrinho \(1\)/ }).click();
+		await page.getByRole("button", { name: /Carrinho \(1\)/ }).click();
 		await expect(
 			page.getByRole("heading", { name: "Seu carrinho" }),
 		).toBeVisible();

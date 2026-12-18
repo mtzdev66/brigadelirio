@@ -83,7 +83,7 @@ const CartReview = ({
 
 	if (cart.items.length === 0) {
 		return (
-			<div className="text-center py-20">
+			<section className="text-center py-20">
 				<h1 className="text-2xl font-bold text-cocoa-900">
 					Seu carrinho está vazio
 				</h1>
@@ -97,12 +97,12 @@ const CartReview = ({
 				>
 					Ver todos os produtos
 				</a>
-			</div>
+			</section>
 		);
 	}
 
 	return (
-		<div className="space-y-8">
+		<section className="space-y-8">
 			<div>
 				<h1 className="text-2xl font-bold text-cocoa-900">Seu carrinho</h1>
 				<p className="mt-2 text-cocoa-700">
@@ -110,20 +110,21 @@ const CartReview = ({
 				</p>
 			</div>
 
-			<div className="space-y-4">
+			<ul className="space-y-4">
 				{cart.items.map((item) => {
 					const product = products[item.productId];
 					return (
-						<CartItem
-							key={item.id}
-							item={item}
-							price={product?.price ?? 0}
-							discountType={product?.discountType ?? null}
-							discountValue={product?.discountValue ?? null}
-						/>
+						<li key={item.id}>
+							<CartItem
+								item={item}
+								price={product?.price ?? 0}
+								discountType={product?.discountType ?? null}
+								discountValue={product?.discountValue ?? null}
+							/>
+						</li>
 					);
 				})}
-			</div>
+			</ul>
 
 			<div className="rounded-2xl [corner-shape:squircle] border border-blush-200 bg-white p-6 shadow-sm">
 				<div className="flex justify-between items-baseline mb-2">
@@ -180,7 +181,7 @@ const CartReview = ({
 				<button
 					type="button"
 					onClick={handleCheckout}
-					className="flex-1 inline-flex items-center justify-center gap-2 rounded-full [corner-shape:squircle] bg-cocoa-900 px-8 py-4 font-semibold text-white shadow-lg transition hover:bg-cocoa-800"
+					className="flex-1 inline-flex items-center justify-center gap-2 rounded-full [corner-shape:squircle] bg-cocoa-900/90 border-t-white/20 px-8 py-4 font-semibold text-white shadow-lit active:shadow-pressed transition hover:bg-cocoa-800 backdrop-blur-sm"
 				>
 					Finalizar pedido
 				</button>
@@ -199,7 +200,7 @@ const CartReview = ({
 				Ao finalizar, você será direcionado ao WhatsApp com sua solicitação
 				pré-preenchida. O envio não confirma o pedido nem realiza pagamento.
 			</p>
-		</div>
+		</section>
 	);
 };
 
