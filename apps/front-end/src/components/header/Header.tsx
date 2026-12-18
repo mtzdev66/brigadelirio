@@ -52,7 +52,7 @@ const Header = ({
 				>
 					<span
 						aria-hidden="true"
-						className="nav-pill__indicator absolute inset-y-1 rounded-full  bg-blush-100 shadow-sm"
+						className="nav-pill__indicator absolute inset-y-1 rounded-full  bg-blush-100 shadow-lit"
 					/>
 					{LINKS.map((link) => (
 						<a
@@ -60,7 +60,7 @@ const Header = ({
 							href={link.href}
 							onClick={(event) => handleLink(event, link)}
 							aria-current={activeNav === link.id ? "page" : undefined}
-							className={`relative z-10 rounded-full [corner-shape:squircle] px-5 py-2 text-center text-sm font-medium transition-colors duration-300 ${
+							className={`relative z-10 rounded-full [corner-shape:squircle] px-5 py-2 text-center text-sm font-medium transition-colors active:shadow-pressed duration-300 ${
 								activeNav === link.id
 									? "text-cocoa-900"
 									: "text-blush-100 hover:text-white"
@@ -73,7 +73,7 @@ const Header = ({
 
 				<a
 					href={withBase("/products")}
-					className="hidden rounded-full [corner-shape:squircle] bg-cocoa-900 p-5 text-sm font-semibold text-white transition hover:bg-cocoa-800 md:inline-flex"
+					className="hidden rounded-full [corner-shape:squircle] bg-cocoa-900/90 border-t-white/20 p-5 text-sm font-semibold text-white shadow-lit active:shadow-pressed transition hover:bg-cocoa-800 backdrop-blur-sm md:inline-flex"
 				>
 					Fazer pedido
 				</a>
@@ -84,7 +84,7 @@ const Header = ({
 					aria-controls="menu-mobile"
 					aria-label={isOpen ? "Fechar menu" : "Abrir menu"}
 					onClick={() => setIsOpen((value) => !value)}
-					className="flex size-11 flex-col items-center justify-center gap-1.5 rounded-full [corner-shape:squircle] border border-blush-200 md:hidden"
+					className="flex size-11 flex-col items-center justify-center gap-1.5 rounded-full [corner-shape:squircle] md:hidden shadow-lit active:shadow-pressed"
 				>
 					<span
 						className={`h-0.5 w-5 bg-cocoa-900 transition ${
@@ -117,7 +117,7 @@ const Header = ({
 								href={link.href}
 								onClick={(event) => handleLink(event, link)}
 								aria-current={activeNav === link.id ? "page" : undefined}
-								className={`rounded-xl [corner-shape:squircle] px-3 py-3 font-medium transition-colors ${
+								className={`rounded-xl [corner-shape:squircle] px-3 py-3 font-medium shadow-lit active:shadow-pressed transition-colors transition-shadow ${
 									activeNav === link.id
 										? "bg-blush-100 text-cocoa-900"
 										: "text-cocoa-800 hover:bg-blush-50"
@@ -129,7 +129,7 @@ const Header = ({
 						<a
 							href={withBase("/products")}
 							onClick={() => setIsOpen(false)}
-							className="mt-3 inline-flex justify-center rounded-full [corner-shape:squircle] bg-cocoa-900 px-5 py-3 text-sm font-semibold text-white"
+							className="mt-3 inline-flex justify-center rounded-full [corner-shape:squircle] bg-cocoa-900/90 border-t-white/20 px-5 py-3 text-sm font-semibold text-white shadow-lit active:shadow-pressed transition-shadow backdrop-blur-sm"
 						>
 							Fazer pedido
 						</a>

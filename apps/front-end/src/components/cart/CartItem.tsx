@@ -81,7 +81,7 @@ const CartItem = ({
 							onClick={() => handleQuantityChange(quantity - 1)}
 							disabled={quantity === 1}
 							aria-label="Diminuir quantidade"
-							className="flex size-9 items-center justify-center rounded-full [corner-shape:squircle] border border-blush-200 bg-white text-cocoa-900 transition hover:bg-blush-50 disabled:opacity-50 disabled:cursor-not-allowed"
+							className="flex size-9 items-center justify-center rounded-full [corner-shape:squircle] border border-blush-200 bg-white/90 border-t-white/40 text-cocoa-900 shadow-lit active:shadow-pressed transition hover:bg-blush-50 backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed"
 						>
 							−
 						</button>
@@ -97,7 +97,7 @@ const CartItem = ({
 							onClick={() => handleQuantityChange(quantity + 1)}
 							disabled={quantity >= MAX_ITEM_QUANTITY}
 							aria-label="Aumentar quantidade"
-							className="flex size-9 items-center justify-center rounded-full [corner-shape:squircle] border border-blush-200 bg-white text-cocoa-900 transition hover:bg-blush-50 disabled:opacity-50 disabled:cursor-not-allowed"
+							className="flex size-9 items-center justify-center rounded-full [corner-shape:squircle] border border-blush-200 bg-white/90 border-t-white/40 text-cocoa-900 shadow-lit active:shadow-pressed transition hover:bg-blush-50 backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed"
 						>
 							+
 						</button>
@@ -107,7 +107,7 @@ const CartItem = ({
 						type="button"
 						onClick={handleRemove}
 						aria-label="Remover item"
-						className="flex size-9 items-center justify-center rounded-full [corner-shape:squircle] border border-blush-200 bg-white text-red-600 transition hover:bg-red-50 hover:text-red-700"
+						className="flex size-9 items-center justify-center rounded-full [corner-shape:squircle] border border-blush-200 bg-white text-red-600 transition hover:bg-red-50 hover:text-red-700 shadow-lit active:shadow-pressed"
 					>
 						×
 					</button>

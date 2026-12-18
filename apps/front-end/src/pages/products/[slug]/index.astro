@@ -9,6 +9,7 @@ import {
   availabilityLabel,
 } from "../../../components/utils/availability";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { buildImageUrl } from "../../../utils/image";
 import { withBase } from "../../../utils/paths";
 
 export const getStaticPaths = (async () => {
@@ -42,8 +43,14 @@ const { product } = Astro.props;
       <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div class="overflow-hidden rounded-4xl [corner-shape:squircle] bg-blush-100">
           <img
-            src={product.data.image}
+            src={buildImageUrl(product, 800)}
             alt={product.data.imageAlt}
+            width="800"
+            height="600"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            sizes="(min-width: 1024px) 50vw, calc(100vw - 2.5rem)"
             class="aspect-4/3 h-full w-full object-cover lg:aspect-5/6"
           />
         </div>
@@ -94,7 +101,7 @@ const { product } = Astro.props;
             <>
               <a
                 href={withBase(`/products/${product.data.slug}/order`)}
-                class="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full [corner-shape:squircle] bg-cocoa-900 px-8 py-4 font-semibold text-white shadow-lg transition hover:bg-cocoa-800 sm:w-auto"
+                class="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full [corner-shape:squircle] bg-cocoa-900/90 border-t-white/20 px-8 py-4 font-semibold text-white shadow-lit active:shadow-pressed transition hover:bg-cocoa-800 sm:w-auto backdrop-blur-sm"
               >
                 Personalizar pedido <ArrowIcon />
               </a>

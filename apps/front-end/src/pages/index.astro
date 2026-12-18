@@ -93,13 +93,13 @@ const BENEFITS = [
             <div class="mt-9 flex flex-wrap gap-3">
               <a
                 href="#featured"
-                class="inline-flex items-center gap-2 rounded-full bg-cocoa-900 px-7 py-3.5 font-bold text-white shadow-lit active:shadow-pressed transition-shadow hover:bg-cocoa-800"
+                class="inline-flex items-center gap-2 rounded-full bg-cocoa-900/90 border-t-white/20 px-7 py-3.5 font-bold text-white shadow-lit active:shadow-pressed transition-shadow hover:bg-cocoa-800 backdrop-blur-sm"
               >
                 Conhecer os produtos <ArrowIcon />
               </a>
               <a
                 href="#aboutUs"
-                class="rounded-full border-2 border-cocoa-800/20 bg-white/60 px-7 py-3 font-bold text-cocoa-800 shadow-lit active:shadow-pressed transition-shadow hover:bg-white"
+                class="rounded-full border-2 border-cocoa-800/20 bg-white/60 border-t-white/60 px-7 py-3 font-bold text-cocoa-800 shadow-lit active:shadow-pressed transition-shadow hover:bg-white backdrop-blur-sm"
               >
                 Nossa história
               </a>
@@ -173,6 +173,7 @@ const BENEFITS = [
                 title="Brigadeiro de chocolate"
                 alt="Brigadeiro de chocolate feito à mão"
                 loading="lazy"
+                fetchpriority="low"
                 decoding="async"
                 class="h-full w-full object-cover"
               />
@@ -229,7 +230,7 @@ const BENEFITS = [
           </p>
           <a
             href={withBase("/products")}
-            class="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-bold text-blush-600 shadow-lg transition hover:bg-cream-100"
+            class="mt-8 inline-flex items-center gap-2 rounded-full bg-white/90 border-t-white/40 px-7 py-3.5 font-bold text-blush-600 shadow-lit active:shadow-pressed transition-shadow hover:bg-cream-100 backdrop-blur-sm"
           >
             Montar meu pedido <ArrowIcon />
           </a>

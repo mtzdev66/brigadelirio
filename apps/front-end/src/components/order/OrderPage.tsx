@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import type { Product } from "../../../types";
+import { buildImageUrl } from "../../utils/image";
 import { withBase } from "../../utils/paths";
 import { useCart } from "../cart/useCart";
 import PriceDisplay from "../PriceDisplay";
@@ -120,8 +121,14 @@ const OrderPage = ({ product }: OrderPageProps) => {
 				<div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr]">
 					<aside className="h-fit overflow-hidden rounded-4xl [corner-shape:squircle] border border-blush-100 bg-white lg:sticky lg:top-28">
 						<img
-							src={product.data.image}
+							src={buildImageUrl(product, 800)}
 							alt={product.data.imageAlt}
+							width="800"
+							height="500"
+							loading="eager"
+							fetchPriority="high"
+							decoding="async"
+							sizes="(min-width: 1024px) 25vw, calc(100vw - 2.5rem)"
 							className="aspect-16/10 w-full object-cover lg:aspect-square"
 						/>
 						<div className="p-6">
@@ -144,7 +151,7 @@ const OrderPage = ({ product }: OrderPageProps) => {
 
 					<form
 						onSubmit={handleSubmit}
-						className="rounded-4xl [corner-shape:squircle] border border-blush-100 bg-white p-6 shadow-[0_12px_40px_rgba(90,50,50,0.06)] sm:p-9"
+						className="rounded-4xl [corner-shape:squircle] border border-blush-100 bg-white p-6 shadow-[0_12px_40px_oklch(0.35_0.02_15/_0.06)] sm:p-9"
 					>
 						<div>
 							<span className="text-xs font-semibold uppercase tracking-[0.2em] text-blush-600">
@@ -222,7 +229,7 @@ const OrderPage = ({ product }: OrderPageProps) => {
 									}}
 									disabled={quantity === 1}
 									aria-label="Diminuir quantidade"
-									className="flex size-11 items-center justify-center rounded-full [corner-shape:squircle] text-2xl font-medium text-cocoa-900 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-30"
+									className="flex size-11 items-center justify-center rounded-full [corner-shape:squircle] bg-white/70 border-t-white/40 text-2xl font-medium text-cocoa-900 shadow-lit active:shadow-pressed transition hover:bg-white backdrop-blur-sm disabled:cursor-not-allowed disabled:opacity-30"
 								>
 									−
 								</button>
@@ -242,7 +249,7 @@ const OrderPage = ({ product }: OrderPageProps) => {
 									}
 									disabled={quantity >= MAX_ITEM_QUANTITY}
 									aria-label="Aumentar quantidade"
-									className="flex size-11 items-center justify-center rounded-full [corner-shape:squircle] text-2xl font-medium text-cocoa-900 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-30"
+									className="flex size-11 items-center justify-center rounded-full [corner-shape:squircle] bg-white/70 border-t-white/40 text-2xl font-medium text-cocoa-900 shadow-lit active:shadow-pressed transition hover:bg-white backdrop-blur-sm disabled:cursor-not-allowed disabled:opacity-30"
 								>
 									+
 								</button>
@@ -315,7 +322,7 @@ const OrderPage = ({ product }: OrderPageProps) => {
 
 						<button
 							type="submit"
-							className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full [corner-shape:squircle] bg-cocoa-900 px-8 py-4 font-semibold text-white shadow-lg transition hover:bg-cocoa-800"
+							className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full [corner-shape:squircle] bg-cocoa-900/90 border-t-white/20 px-8 py-4 font-semibold text-white shadow-lit active:shadow-pressed transition hover:bg-cocoa-800 backdrop-blur-sm"
 						>
 							Adicionar ao carrinho
 							<ArrowIcon />
