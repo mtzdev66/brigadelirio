@@ -10,7 +10,8 @@ import { makeProduct } from "../fixtures/products";
 vi.mock("../../src/utils/image", () => ({
 	buildImageUrl: vi.fn(() => "https://example.com/mocked-image.jpg"),
 	CARD_WIDTHS: [320, 480, 640, 960] as const,
-	CARD_SIZES: "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2.5rem)",
+	CARD_SIZES:
+		"(min-width: 1024px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2.5rem)",
 }));
 
 const FLAVORS = ["Chocolate ao leite", "Beijinho", "Cajuzinho"];
