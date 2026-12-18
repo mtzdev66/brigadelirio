@@ -31,7 +31,7 @@ const PriceDisplay = ({
 					<span className="sr-only">Preço original: </span>
 					<FormattedPrice value={pricing.originalPrice} variant="small" />
 				</del>
-				<span className="rounded-full flex-col-reverse bg-blush-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-blush-600">
+				<span className="rounded-full [corner-shape:squircle] flex-col-reverse bg-blush-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-blush-600">
 					{pricing.discount.label}
 				</span>
 			</div>

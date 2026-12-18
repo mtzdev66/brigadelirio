@@ -52,7 +52,7 @@ The MVP includes:
 - A product catalog populated from Sanity.
 - Product information such as name, slug, description, photos, category, displayed price, optional promotional discount, and availability.
 - Product detail pages, if they improve product discovery without adding disproportionate complexity.
-- A WhatsApp order inquiry flow that pre-fills a message with selected products, quantities, applied discounts, and relevant notes.
+- An in-memory multi-product cart with per-item quantities, independent personalization, and a review page, plus a WhatsApp order inquiry flow that pre-fills a single message with all selected products, quantities, applied discounts, and item/order notes.
 - Clear messaging that availability, final totals, delivery or pickup, and payment are confirmed by the business over WhatsApp.
 - A Sanity Studio content-management experience for the business owner.
 - Static deployment to GitHub Pages.
@@ -65,7 +65,7 @@ The MVP will not include:
 - A custom back-end or custom order-management API.
 - A transactional database for orders.
 - Customer accounts or authentication on the public website.
-- A shopping cart persisted across devices or sessions.
+- A shopping cart persisted across devices, sessions, refreshes, or tabs (the MVP cart lives only in browser memory for the current tab and is lost on refresh or tab close).
 - Online checkout or automatic Pix charge generation.
 - Automatic payment verification, payment webhooks, or refunds.
 - Inventory reservation or real-time stock guarantees.

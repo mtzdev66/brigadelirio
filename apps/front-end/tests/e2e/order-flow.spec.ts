@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { formatBRLString } from "../../src/components/utils/currency";
-import { catalogProduct, productWithoutFlavors } from "./fixtures";
+import { catalogProduct, products, productWithoutFlavors } from "./fixtures";
 import {
 	expectNoCustomerStorage,
 	expectNoPageErrors,
@@ -15,6 +15,29 @@ const normalize = (value: string): string =>
 		.trim();
 
 const orderPath = `/products/${catalogProduct.slug}/order`;
+const secondProduct = products.find(
+	(product) =>
+		product.slug !== catalogProduct.slug &&
+		product.availableForInquiry &&
+		product.flavors.length > 0,
+);
+
+if (!secondProduct) {
+	throw new Error("The fixture catalog needs a second orderable product.");
+}
+
+const openMobileMenuIfNeeded = async (page: Page) => {
+	const menuButton = page.getByRole("button", { name: "Abrir menu" });
+
+	if (await menuButton.isVisible()) {
+		await menuButton.click();
+	}
+};
+
+const clickHeaderLink = async (page: Page, name: RegExp) => {
+	await openMobileMenuIfNeeded(page);
+	await page.getByRole("link", { name }).first().click();
+};
 
 test.describe("Order inquiry flow", () => {
 	test("requires a flavor and clears the error once one is selected", async ({
@@ -22,7 +45,7 @@ test.describe("Order inquiry flow", () => {
 	}) => {
 		await gotoHydrated(page, orderPath);
 
-		await page.getByRole("button", { name: "Adicionar ao pedido" }).click();
+		await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
 
 		const alert = page.getByRole("alert");
 		await expect(alert).toHaveText(
@@ -64,7 +87,7 @@ test.describe("Order inquiry flow", () => {
 		).toBeDisabled();
 	});
 
-	test("opens WhatsApp with the exact encoded inquiry and sends nothing else", async ({
+	test("adds multiple products and opens WhatsApp with the exact encoded inquiry", async ({
 		page,
 	}) => {
 		const pageErrors = expectNoPageErrors(page);
@@ -81,7 +104,52 @@ test.describe("Order inquiry flow", () => {
 
 		await expectNoCustomerStorage(page);
 
-		await page.getByRole("button", { name: "Adicionar ao pedido" }).click();
+		await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+		await expect(page.getByText("Item adicionado ao carrinho!")).toBeVisible();
+
+		const cartLink = page.getByRole("button", { name: /Carrinho \(2\)/ });
+		await expect(cartLink.first()).toBeVisible();
+
+		// Navigate to a second product through in-app links so the in-memory
+		// cart survives the client-side transitions.
+		await clickHeaderLink(page, /Produtos/);
+		await expect(page).toHaveURL(/\/products$/);
+		await page
+			.getByRole("link", {
+				name: `Ver detalhes de ${secondProduct.name}`,
+				exact: true,
+			})
+			.click();
+		await expect(page).toHaveURL(
+			new RegExp(`/products/${secondProduct.slug}$`),
+		);
+		await page.getByRole("link", { name: /personalizar pedido/i }).click();
+		await expect(page).toHaveURL(
+			new RegExp(`/products/${secondProduct.slug}/order$`),
+		);
+
+		await page
+			.getByRole("checkbox", { name: secondProduct.flavors[0] })
+			.click();
+		await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+
+		await page.getByRole("button", { name: /Carrinho \(3\)/ }).click();
+		await expect(
+			page.getByRole("heading", { name: "Seu carrinho" }),
+		).toBeVisible();
+		await expect(
+			page.getByRole("heading", { level: 3, name: catalogProduct.name }),
+		).toBeVisible();
+		await expect(
+			page.getByRole("heading", { level: 3, name: secondProduct.name }),
+		).toBeVisible();
+
+		await page
+			.getByLabel(/observações para todo o pedido/i)
+			.fill("Entregar à tarde.");
+		await expectNoCustomerStorage(page);
+
+		await page.getByRole("button", { name: "Finalizar pedido" }).click();
 
 		await expect.poll(() => inquiry.url).toBeTruthy();
 
@@ -105,11 +173,32 @@ test.describe("Order inquiry flow", () => {
 				`   Subtotal: ${formatBRLString(catalogProduct.price * 2)}`,
 				"   Observações: Sem granulado, por favor.\nEmbalar para presente.",
 				"",
+				`*${secondProduct.name}*`,
+				`   Sabores: ${secondProduct.flavors[0]}`,
+				"   Quantidade: 1",
+				`   Valor unitário: ${formatBRLString(secondProduct.price)}`,
+				`   Subtotal: ${formatBRLString(secondProduct.price)}`,
+				"",
+				`*Total: ${formatBRLString(catalogProduct.price * 2 + secondProduct.price)}*`,
+				"",
+				"   Observações: Entregar à tarde.",
+				"",
 				"Entendo que este envio não confirma o pedido nem realiza pagamento. Aguardo a confirmação de disponibilidade, valor final, entrega e forma de pagamento.",
 			].join("\n"),
 		);
 		expect(submittedUrl).not.toContain("wa.me//");
 		expect(pageErrors).toEqual([]);
+	});
+
+	test("shows an empty cart before any item is added", async ({ page }) => {
+		await gotoHydrated(page, "/cart");
+
+		await expect(
+			page.getByRole("heading", { name: "Seu carrinho está vazio" }),
+		).toBeVisible();
+		await expect(
+			page.getByRole("link", { name: "Ver todos os produtos" }),
+		).toHaveAttribute("href", "/products");
 	});
 
 	test("selects only one flavor while the quantity is one", async ({
@@ -128,9 +217,7 @@ test.describe("Order inquiry flow", () => {
 		).toBeChecked();
 	});
 
-	test("blocks submission for a product without flavors instead of sending an empty inquiry", async ({
-		page,
-	}) => {
+	test("adds a product without flavors to the cart as-is", async ({ page }) => {
 		if (!productWithoutFlavors) {
 			test.skip(
 				true,
@@ -142,11 +229,20 @@ test.describe("Order inquiry flow", () => {
 		const inquiry = await interceptWhatsApp(page);
 		await gotoHydrated(page, `/products/${productWithoutFlavors.slug}/order`);
 
-		await page.getByRole("button", { name: "Adicionar ao pedido" }).click();
+		await expect(page.locator('input[name="sabores"]')).toHaveCount(0);
 
-		await expect(page.getByRole("alert")).toHaveText(
-			"Escolha pelo menos um sabor para continuar.",
-		);
+		await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+
+		await expect(page.getByText("Item adicionado ao carrinho!")).toBeVisible();
 		expect(inquiry.url).toBeUndefined();
+
+		await page.getByRole("button", { name: /Carrinho \(1\)/ }).click();
+		await expect(
+			page.getByRole("heading", { name: "Seu carrinho" }),
+		).toBeVisible();
+		await expect(
+			page.getByRole("heading", { level: 3, name: productWithoutFlavors.name }),
+		).toBeVisible();
+		await expect(page.getByText(/Sabores:/)).toHaveCount(0);
 	});
 });

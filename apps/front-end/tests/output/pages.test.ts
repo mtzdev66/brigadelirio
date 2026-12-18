@@ -36,6 +36,7 @@ if (availableProducts.length === 0 || unavailableProducts.length === 0) {
 
 const pagePaths = [
 	"index.html",
+	"cart/index.html",
 	"products/index.html",
 	...productFixtures.map((product) => `products/${product.slug}/index.html`),
 	...availableProducts.map(
@@ -331,7 +332,22 @@ describe("generated pages", () => {
 		);
 
 		expect(root.querySelectorAll("main")).toHaveLength(1);
-		expect(normalize(root.text)).toContain("Adicionar ao pedido");
+		expect(normalize(root.text)).toContain("Adicionar ao carrinho");
+	});
+
+	it("renders the cart page with the empty state and a product link", async () => {
+		const root = await readPage("cart/index.html");
+
+		expect(root.querySelectorAll("main")).toHaveLength(1);
+		expect(normalize(root.querySelector("h1")?.text)).toBe(
+			"Seu carrinho está vazio",
+		);
+		expect(
+			root
+				.querySelectorAll("a")
+				.map((link) => link.getAttribute("href"))
+				.filter(Boolean),
+		).toContain("/products");
 	});
 
 	it("keeps the /home redirect pointing at the site root", async () => {

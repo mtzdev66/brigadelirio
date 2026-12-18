@@ -5,6 +5,7 @@ import { gotoHydrated } from "./helpers";
 
 const pages = [
 	{ path: "/", name: "home" },
+	{ path: "/cart", name: "cart" },
 	{ path: "/products", name: "catalog" },
 	{
 		path: `/products/${catalogProduct.slug}`,
@@ -60,7 +61,7 @@ test.describe("Accessibility", () => {
 
 		await expect(page.getByRole("alert")).toHaveCount(0);
 
-		await page.getByRole("button", { name: "Adicionar ao pedido" }).click();
+		await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
 
 		const alert = page.getByRole("alert");
 		await expect(alert).toBeVisible();

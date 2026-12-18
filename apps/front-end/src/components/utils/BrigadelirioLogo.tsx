@@ -2,7 +2,7 @@ const BrigadelirioLogo = () => {
 	return (
 		<span
 			aria-hidden="true"
-			className="flex size-9 items-center justify-center rounded-full bg-blush-200 text-cocoa-800"
+			className="flex size-9 items-center justify-center rounded-full [corner-shape:squircle] bg-blush-200 text-cocoa-800"
 		>
 			<svg
 				viewBox="0 0 40 40"

@@ -60,7 +60,20 @@ test.describe("GitHub Pages base path", () => {
 
 		const inquiry = await interceptWhatsApp(page);
 		await page.getByRole("checkbox", { name: "Beijinho" }).click();
-		await page.getByRole("button", { name: "Adicionar ao pedido" }).click();
+		await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+
+		await page.getByRole("button", { name: /Carrinho \(1\)/ }).click();
+		await expect(
+			page.getByRole("heading", { name: "Seu carrinho" }),
+		).toBeVisible();
+		await expect(
+			page.getByRole("heading", { level: 3, name: catalogProduct.name }),
+		).toBeVisible();
+		await expect(
+			page.getByRole("heading", { name: "Seu carrinho está vazio" }),
+		).toHaveCount(0);
+
+		await page.getByRole("button", { name: "Finalizar pedido" }).click();
 
 		await expect.poll(() => inquiry.url).toBeTruthy();
 		expect(inquiry.url).toContain("https://wa.me/5511999999999");

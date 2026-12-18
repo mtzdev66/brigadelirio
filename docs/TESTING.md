@@ -258,13 +258,15 @@ apps/front-end/
 │   │   ├── products.ts               # typed fixture helpers
 │   │   └── not-an-array.json
 │   ├── unit/
+│   │   ├── cart.test.ts              # cart reducer and line-item identity
 │   │   ├── whatsapp-message.test.ts
 │   │   ├── whatsapp-url.test.ts
 │   │   ├── currency.test.ts
 │   │   ├── paths.test.ts
 │   │   └── validate-env.test.ts
 │   ├── component/
-│   │   └── order-page.test.tsx       # DOM journey and exact inquiry URL
+│   │   ├── cart-review.test.tsx      # cart review, totals, checkout, empty state
+│   │   └── order-page.test.tsx       # DOM journey and add-to-cart behavior
 │   ├── content/
 │   │   ├── products-loader.test.ts
 │   │   └── product-schema.test.ts
@@ -447,20 +449,24 @@ written. Record the answer in the relevant document.
    their detail page but expose no order CTA or generated order page.
 3. **Featured products.** Should `#featured` honor `isFeatured`, or is "first three by
    manual order" the intended behavior?
-4. **Quantity limit.** What is the maximum quantity per item, and how should exceeding
-   it be communicated?
+4. **Quantity limit.** Resolved: 100 units per line item, enforced in the reducer,
+   product order page, cart item controls, and message generation. The increment
+   button disables at the limit and the order page explains the cap.
 5. **Deployment target.** Custom domain (current configuration) or GitHub Pages project
    subpath? This determines whether base-path coverage is mandatory.
-6. **Products without flavors.** The form cannot be submitted for them. Should the
-   flavor step be skipped, ordering be blocked, or content be rejected at build time?
+6. **Products without flavors.** Resolved: the flavor fieldset is hidden when a
+   product defines no flavors, and the product can be added to the cart and ordered
+   as-is. The message omits the flavors line.
 7. **Empty and error states.** Should an empty catalog render an empty state, and should
    a Sanity outage fail the build or publish a degraded page?
 8. **Metadata.** What title and description pattern should product and order pages use?
-9. **Notes limit.** Should notes be capped to avoid exceeding practical WhatsApp URL
-   length limits?
+9. **Notes limit.** Resolved: per-item notes are capped at 200 characters and
+   order-level notes at 300 characters, with live character counters in the UI and
+   defensive truncation in message generation.
 10. **Studio in production.** Is shipping `/admin` in the public static output intended?
-11. **Button copy.** "Adicionar ao pedido" opens a single-item WhatsApp inquiry. What
-    should the label and supporting text say?
+11. **Button copy.** Resolved: the product order page action is "Adicionar ao
+    carrinho" and adds the configured item to the in-memory cart; the combined order
+    is reviewed and finalized on `/cart` ("Finalizar pedido").
 
 ## 13. Maintenance
 
@@ -484,4 +490,23 @@ in the existing layers:
 | UI: no discount, price only                         | ●   | ●   |     |     |     |     |     | P0       |
 | WhatsApp: discount details and subtotal calculation | ●   |     |     |     |     |     |     | P0       |
 
-## 14. Maintenance
+## 14. Coverage Matrix Additions for the In-Memory Cart
+
+| Feature / behavior                                           | U   | C   | P   | O   | E   | A   | S   | Priority |
+| ------------------------------------------------------------ | --- | --- | --- | --- | --- | --- | --- | -------- |
+| Cart reducer: add, merge by product/flavors/notes, remove    | ●   |     |     |     |     |     |     | P0       |
+| Cart reducer: quantity update and minimum clamp              | ●   |     |     |     |     |     |     | P0       |
+| Cart reducer: separate lines for different flavors/notes     | ●   |     |     |     |     |     |     | P0       |
+| Order page adds item and shows confirmation instead of wa.me |     | ●   |     |     | ●   |     |     | P0       |
+| Cart review: empty state, totals, quantity, remove           |     | ●   |     |     |     |     |     | P0       |
+| Cart review: checkout URL, order notes, clears cart          |     | ●   |     |     |     |     |     | P0       |
+| Cart checkout failure keeps cart and announces error         |     | ●   |     |     |     |     |     | P1       |
+| Multi-item WhatsApp message: items, discounts, total, notes  | ●   |     |     |     | ●   |     |     | P0       |
+| Single-item cart message preserves original item details     | ●   |     |     |     |     |     |     | P1       |
+| Multi-product in-app journey survives client-side navigation |     |     |     | ●   | ●   |     |     | P0       |
+| Cart page rendered under the base path                       |     |     |     | ●   | ●   |     |     | P0       |
+| Cart state never written to storage/cookies                  |     |     |     |     | ●   |     |     | P0       |
+| Quantity capped at 100 in reducer, UI, and message           | ●   | ●   |     |     |     |     |     | P1       |
+| Item/order notes capped at 200/300 with counters             | ●   | ●   |     |     |     |     |     | P1       |
+
+## 15. Maintenance

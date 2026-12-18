@@ -15,6 +15,7 @@ const normalize = (value: string | undefined): string =>
 
 const pagePaths = [
 	"index.html",
+	"cart/index.html",
 	"products/index.html",
 	"products/brigadeiros-classicos/index.html",
 	"products/brigadeiros-classicos/order/index.html",

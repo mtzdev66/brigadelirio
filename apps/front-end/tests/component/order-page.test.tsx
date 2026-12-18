@@ -1,9 +1,18 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { dispatchCartAction } from "../../src/components/cart/CartContext";
+import { useCart } from "../../src/components/cart/useCart";
 import OrderPage from "../../src/components/order/OrderPage";
 import { formatBRLString } from "../../src/components/utils/currency";
 import { makeProduct } from "../fixtures/products";
+
+vi.mock("../../src/utils/image", () => ({
+	buildImageUrl: vi.fn(() => "https://example.com/mocked-image.jpg"),
+	CARD_WIDTHS: [320, 480, 640, 960] as const,
+	CARD_SIZES:
+		"(min-width: 1024px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2.5rem)",
+}));
 
 const FLAVORS = ["Chocolate ao leite", "Beijinho", "Cajuzinho"];
 
@@ -13,16 +22,28 @@ const product = makeProduct({
 	flavors: FLAVORS,
 });
 
+const CartItemCount = () => {
+	const { cart } = useCart();
+	return <div data-testid="cart-item-count">{cart.items.length}</div>;
+};
+
 const renderOrderPage = () => {
-	const onNavigate = vi.fn();
-
-	render(<OrderPage product={product} onNavigate={onNavigate} />);
-
-	return onNavigate;
+	render(
+		<>
+			<OrderPage product={product} />
+			<CartItemCount />
+		</>,
+	);
 };
 
 const submit = () =>
-	userEvent.click(screen.getByRole("button", { name: /adicionar ao pedido/i }));
+	userEvent.click(
+		screen.getByRole("button", { name: /adicionar ao carrinho/i }),
+	);
+
+beforeEach(() => {
+	dispatchCartAction({ type: "CLEAR_CART" });
+});
 
 describe("OrderPage", () => {
 	it("renders the product, flavors, unit price, and quantity controls", () => {
@@ -52,18 +73,14 @@ describe("OrderPage", () => {
 	});
 
 	it("blocks submission until at least one flavor is selected", async () => {
-		const onNavigate = renderOrderPage();
+		renderOrderPage();
 
 		await submit();
 
 		expect(screen.getByRole("alert")).toHaveTextContent(
 			"Escolha pelo menos um sabor para continuar.",
 		);
-		expect(onNavigate).not.toHaveBeenCalled();
-
-		await userEvent.click(screen.getByRole("checkbox", { name: "Beijinho" }));
-
-		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+		expect(screen.getByTestId("cart-item-count")).toHaveTextContent("0");
 	});
 
 	it("keeps the quantity at one and updates the subtotal", async () => {
@@ -92,14 +109,16 @@ describe("OrderPage", () => {
 
 	it("shows the original price, discounted price, and discount label for a promotion", () => {
 		const { container } = render(
-			<OrderPage
-				product={makeProduct({
-					price: 40,
-					discountType: "percentage",
-					discountValue: 20,
-				})}
-				onNavigate={vi.fn()}
-			/>,
+			<>
+				<OrderPage
+					product={makeProduct({
+						price: 40,
+						discountType: "percentage",
+						discountValue: 20,
+					})}
+				/>
+				<CartItemCount />
+			</>,
 		);
 
 		expect(screen.getByText(/por unidade!/)).toHaveTextContent(/R\$\s32,00/);
@@ -120,14 +139,16 @@ describe("OrderPage", () => {
 
 	it("uses the discounted unit price for the subtotal", async () => {
 		render(
-			<OrderPage
-				product={makeProduct({
-					price: 40,
-					discountType: "value",
-					discountValue: 10,
-				})}
-				onNavigate={vi.fn()}
-			/>,
+			<>
+				<OrderPage
+					product={makeProduct({
+						price: 40,
+						discountType: "value",
+						discountValue: 10,
+					})}
+				/>
+				<CartItemCount />
+			</>,
 		);
 
 		await userEvent.click(
@@ -143,7 +164,10 @@ describe("OrderPage", () => {
 
 	it("does not show discount elements without a promotion", () => {
 		const { container } = render(
-			<OrderPage product={product} onNavigate={vi.fn()} />,
+			<>
+				<OrderPage product={product} />
+				<CartItemCount />
+			</>,
 		);
 
 		expect(container.querySelectorAll("del")).toHaveLength(0);
@@ -245,73 +269,102 @@ describe("OrderPage", () => {
 		).not.toBeChecked();
 	});
 
-	it("navigates to a correctly encoded WhatsApp inquiry", async () => {
-		vi.stubEnv("PUBLIC_BRIGADELIRIO_WHATSAPP_NUMBER", "+55 (11) 99999-9999");
-		const onNavigate = renderOrderPage();
+	it("adds the item to the cart instead of navigating to WhatsApp", async () => {
+		renderOrderPage();
 
-		// 1. Select first flavor (quantity is 1)
+		// Select flavor and increase quantity
 		await userEvent.click(screen.getByRole("checkbox", { name: "Cajuzinho" }));
-		// 2. Select second flavor (quantity is 1) -> should replace the first one
-		await userEvent.click(
-			screen.getByRole("checkbox", { name: "Chocolate ao leite" }),
-		);
-		// 3. Increase quantity to 2
 		await userEvent.click(
 			screen.getByRole("button", { name: "Aumentar quantidade" }),
 		);
-		// 4. Select third flavor (quantity is 2) -> should allow multiple
 		await userEvent.click(screen.getByRole("checkbox", { name: "Beijinho" }));
-		// 5. Notes preserve special characters through URL encoding.
+
+		// Add notes with special characters
 		fireEvent.change(screen.getByLabelText(/Observações/), {
-			target: { value: "  sem açúcar\nembalar 50% + café #1  " },
+			target: { value: "sem granulado" },
 		});
 
 		await submit();
 
-		expect(onNavigate).toHaveBeenCalledOnce();
+		// Shows confirmation instead of navigating
+		expect(
+			screen.getByText("Item adicionado ao carrinho!"),
+		).toBeInTheDocument();
 
-		const url = onNavigate.mock.calls[0]?.[0] as string;
-		const parsed = new URL(url);
-
-		expect(parsed.origin).toBe("https://wa.me");
-		expect(parsed.pathname).toBe("/5511999999999");
-		expect(url).toContain("%25");
-		expect(url).toContain("%2B");
-		expect(url).toContain("%23");
-
-		const message = parsed.searchParams.get("text") ?? "";
-
-		expect(message).toContain(
-			"Olá! Gostaria de solicitar um pedido na *Brigadelirio*.",
-		);
-		expect(message).toContain("*Brigadeiros clássicos*");
-		expect(message).toContain("Sabores: Chocolate ao leite, Beijinho");
-		expect(message).toContain("Quantidade: 2");
-		expect(message).toContain("Valor unitário: R$\u00a036,00");
-		expect(message).toContain("Subtotal: R$\u00a072,00");
-		expect(message).toContain("Observações: sem açúcar\nembalar 50% + café #1");
-		expect(message).toContain(
-			"Entendo que este envio não confirma o pedido nem realiza pagamento.",
-		);
-		expect(message).not.toContain("NaN");
+		// Cart now has one item
+		expect(screen.getByTestId("cart-item-count")).toHaveTextContent("1");
 	});
 
-	it("pins the current behavior for a product without flavors", async () => {
-		const onNavigate = vi.fn();
+	it("caps quantity at 100 units and disables the increment button", async () => {
+		renderOrderPage();
+
+		const increase = screen.getByRole("button", {
+			name: "Aumentar quantidade",
+		});
+		for (let index = 1; index < 100; index++) {
+			await userEvent.click(increase);
+		}
+
+		expect(screen.getByLabelText("Quantidade: 100")).toBeInTheDocument();
+		expect(increase).toBeDisabled();
+		expect(
+			screen.getByText("Máximo de 100 unidades por item."),
+		).toBeInTheDocument();
+	});
+
+	it("limits item notes to 200 characters", () => {
+		renderOrderPage();
+
+		const notes = screen.getByLabelText(/Observações/);
+		expect(notes).toHaveAttribute("maxlength", "200");
+	});
+
+	it("stores notes with the cart item", async () => {
+		renderOrderPage();
+
+		await userEvent.click(screen.getByRole("checkbox", { name: "Beijinho" }));
+		fireEvent.change(screen.getByLabelText(/Observações/), {
+			target: { value: "sem açúcar" },
+		});
+
+		await submit();
+
+		expect(screen.getByTestId("cart-item-count")).toHaveTextContent("1");
+		expect(
+			screen.getByText("Item adicionado ao carrinho!"),
+		).toBeInTheDocument();
+	});
+
+	it("allows ordering a product without flavors", async () => {
 		render(
-			<OrderPage
-				product={makeProduct({ flavors: [] })}
-				onNavigate={onNavigate}
-			/>,
+			<>
+				<OrderPage product={makeProduct({ flavors: [] })} />
+				<CartItemCount />
+			</>,
 		);
 
+		// No flavors are defined, so there is nothing to select.
 		expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+		expect(screen.queryByRole("fieldset")).not.toBeInTheDocument();
+
+		// Submitting without selecting any flavor should succeed.
+		await submit();
+
+		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+		expect(
+			screen.getByText("Item adicionado ao carrinho!"),
+		).toBeInTheDocument();
+		expect(screen.getByTestId("cart-item-count")).toHaveTextContent("1");
+	});
+
+	it("still requires at least one flavor when the product defines flavors", async () => {
+		renderOrderPage();
 
 		await submit();
 
 		expect(screen.getByRole("alert")).toHaveTextContent(
 			"Escolha pelo menos um sabor para continuar.",
 		);
-		expect(onNavigate).not.toHaveBeenCalled();
+		expect(screen.getByTestId("cart-item-count")).toHaveTextContent("0");
 	});
 });

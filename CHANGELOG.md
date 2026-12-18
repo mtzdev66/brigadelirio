@@ -34,6 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New test coverage for pricing logic, discount validation, and promotional product rendering (unit, output, and e2e).
 - Added `availability.ts` utility with badge class names and availability labels.
 - `ProductSchema` component (`components/ProductSchema.tsx`) to inline-schema validation.
+- In-memory multi-product cart: module-level store and reducer (`components/cart/CartContext.tsx`), cart review page (`/cart`), per-item quantity editing/removal, per-item and order-level notes, header cart badge, and multi-item WhatsApp inquiry message generation (`createOrderMessageForCart`). Documented in ADR-0009.
+- Astro `<ClientRouter />` in `BaseLayout.astro` so the in-memory cart survives client-side navigation between internal pages without Web Storage or a backend.
+- Unit/component/output/e2e coverage for the cart reducer, cart review, multi-product journey, base path, and empty state.
+- Cart polish: 100-unit per-item quantity cap (reducer, order page, cart controls, message), 200/300-character item/order note limits with counters, per-item unit price/discount display, and a "Ver carrinho" link after adding an item.
+- Products without flavors can now be added to the cart and ordered as-is; the flavor step is hidden and the WhatsApp message omits the flavors line.
+- Header cart badge now shows a cart icon instead of the "Carrinho" label (with an `aria-label` for screen readers), and the "item added" toast auto-dismisses after 3 seconds.
 
 ### Changed
 
@@ -57,6 +63,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Internal links and public assets respect the configured base path
 - Order-form flavor selection now follows the chosen quantity: quantity one replaces
   the current flavor, and lowering the quantity trims extra selections
+- Product order page action is now "Adicionar ao carrinho" and adds the item to the
+  in-memory cart; the combined order is reviewed and finalized on `/cart` before
+  opening WhatsApp.
+
+### Fixed
+
+- Order and cart pages are hydrated React islands again, and cart state hydrates via
+  `useSyncExternalStore` with an empty server snapshot to avoid SSR/client mismatches.
+- Cart line items with different notes no longer merge and lose personalization.
 
 ### Deprecated
 
