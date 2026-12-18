@@ -1,11 +1,17 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { dispatchCartAction } from "../../src/components/cart/CartContext";
 import { useCart } from "../../src/components/cart/useCart";
 import OrderPage from "../../src/components/order/OrderPage";
 import { formatBRLString } from "../../src/components/utils/currency";
 import { makeProduct } from "../fixtures/products";
+
+vi.mock("../../src/utils/image", () => ({
+	buildImageUrl: vi.fn(() => "https://example.com/mocked-image.jpg"),
+	CARD_WIDTHS: [320, 480, 640, 960] as const,
+	CARD_SIZES: "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2.5rem)",
+}));
 
 const FLAVORS = ["Chocolate ao leite", "Beijinho", "Cajuzinho"];
 
