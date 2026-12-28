@@ -211,7 +211,10 @@ on:
 - Invalid WhatsApp destination configuration.
 
 The site should provide a sensible empty state if no products are published and
-should not expose raw API errors or secrets to visitors.
+should not expose raw API errors or secrets to visitors. A branded custom 404
+page (`src/pages/404.astro`) is served by GitHub Pages for unmatched routes,
+offering links back to the home page and the product catalog instead of the
+default GitHub Pages 404.
 
 ## 10. Future back-end Boundary
 

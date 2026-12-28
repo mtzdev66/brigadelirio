@@ -69,7 +69,10 @@ export default defineConfig({
 	},
 	integrations: [
 		sitemap({
-			filter: (page) => !/\/admin(?:\/|$)/.test(new URL(page).pathname),
+			filter: (page) => {
+				const pathname = new URL(page).pathname;
+				return !/\/admin(?:\/|$)/.test(pathname) && pathname !== "/404";
+			},
 		}),
 		sanity({
 			projectId: "chpak0iy", // import.meta.env.PUBLIC_SANITY_PROJECT_ID,
