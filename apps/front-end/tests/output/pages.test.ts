@@ -38,6 +38,7 @@ const pagePaths = [
 	"index.html",
 	"cart/index.html",
 	"products/index.html",
+	"404.html",
 	...productFixtures.map((product) => `products/${product.slug}/index.html`),
 	...availableProducts.map(
 		(product) => `products/${product.slug}/order/index.html`,
@@ -45,7 +46,7 @@ const pagePaths = [
 ];
 
 const canonicalFor = (path: string) =>
-	`${siteOrigin}/${path.replace(/index\.html$/, "")}`;
+	`${siteOrigin}/${path.replace(/index\.html$/, "").replace(/\.html$/, "/")}`;
 
 beforeAll(async () => {
 	try {
